@@ -922,6 +922,7 @@ function load(remote) {                                   // remote：云端存�
   if (p.day !== today()) { p.day = today(); p.feed = p.play = p.pat = 0; }
 }
 let synced = false;
+let notifiedFriendReqs = new Set(); // 👈 记录已经弹过提示的好友申请 ID，防止重复弹窗
 const todayStr = today();
 let lastLoginDate = localStorage.getItem('pets_last_login');
 const pushSave = now => Auth.pushMySave(state, now, { power: calcPower(), total_power: calcTotalTeamPower(), max_power: calcMaxSinglePower(), pet_level: state.petLevel, pet_type: state.petType });   // 战力一起上传，好友排行榜用                                        // 云端存档读取完成后才允许上传，避免旧数据覆盖云端
@@ -958,6 +959,9 @@ function render() {
   $('coins').textContent = state.coins;
   $('stars').textContent = state.stars;
   renderPet(); renderPetBox(); renderWarehouse(); renderCare(); renderRank(); renderDuels();  renderMessages(); renderNotices(); renderHall(); renderSubs(); renderSlots(); renderInventory(); renderMusic(); renderStationery();
+  const btnSocial = document.querySelector('[data-id="social"]');
+  const hasIncoming = Auth.friends().some(f => f.status === 'incoming');
+  if (btnSocial) btnSocial.textContent = hasIncoming ? '💬 社交 🔴' : '💬 社交';
   save();
 }
 const gearPower = it => it ? (POOL.find(p => p.name === it.name)?.power ?? 0) : 0;
@@ -1043,6 +1047,16 @@ function renderDuels() {                                   // 对战记录（最
 
 function renderRank() {                                    // 好友战力排行榜 + 好友申请
   const fr = Auth.friends();
+  
+  // 👇 新增：检查是否有新的好友申请，如果有就弹窗
+  const incoming = fr.filter(f => f.status === 'incoming');
+  incoming.forEach(f => {
+    if (!notifiedFriendReqs.has(f.id)) {
+      notifiedFriendReqs.add(f.id); // 记录已提示
+      toast(`📩 收到好友申请：${f.name} 想加你为好友！去【社交】看看吧`);
+    }
+  });
+
     const listBox = $('friends-list');
   if (listBox) {
     listBox.replaceChildren();
