@@ -311,13 +311,13 @@ const Auth = (() => {
   const saveKey = id => 'petsStory.save.' + id;                       // 本机备份用
 
   // ---- 会话 ----
-  const session = () => { try { return JSON.parse(sessionStorage.getItem(SK)); } catch { return null; } };
-  const setSession = u => sessionStorage.setItem(SK, JSON.stringify({ id: u.id, name: u.name, role: u.role }));
+  const session = () => { try { return JSON.parse(localStorage.getItem(SK)); } catch { return null; } };
+  const setSession = u => localStorage.setItem(SK, JSON.stringify({ id: u.id, name: u.name, role: u.role }));
   const ready = (async () => {                                        // 每个页面加载时：确认已登录并载入资料
     try {
       const { data } = await sb.auth.getSession();
       if (!data.session) {
-        sessionStorage.removeItem(SK);
+        localStorage.removeItem(SK);
         if (!/login\.html$/.test(location.pathname)) location.replace('login.html');
         return;
       }
@@ -335,7 +335,7 @@ const Auth = (() => {
     if (!u || u.role !== role) { await sb.auth.signOut(); return null; }
     setSession(u); return u;
   }
-  const logout = () => sb.auth.signOut().finally(() => { sessionStorage.removeItem(SK); location.href = 'login.html'; });
+  const logout = () => sb.auth.signOut().finally(() => { localStorage.removeItem(SK); location.href = 'login.html'; });
   const guard = role => {                                             // 页面入口检查：身份不对就回登录页
     const s = session();
     if (!s || s.role !== role) { location.replace('login.html'); return null; }
