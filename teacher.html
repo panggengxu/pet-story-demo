@@ -753,7 +753,7 @@ function render() {
     try { await Auth.delPost(id); } catch (e) { return toast('删除失败：' + e.message); }
     render();
   },
-  async edit(id) {                                         // 修改姓名 / 学号 / 生日
+  async edit(id) {                                         
     const u = Auth.users().find(x => x.id === id);
     if (!u) return;
     const name = prompt('姓名（最多 40 个字）', u.name);
@@ -771,26 +771,30 @@ function render() {
     gender = gender.trim().toUpperCase(); 
     if (gender !== 'M' && gender !== 'F') return toast('性别只能输入 M 或 F');
     const n = name.trim(), c = code.trim().toLowerCase();
-    if (!n) return toast('姓名不能为空');
-
+    if (!n) return toast('姓名不能为空');  
+  
     try { 
-      // 1. 调用 Edge Function 修改姓名/学号/性别
+      // 1. 修改姓名/学号/性别
       await Auth.call('updateUser', { code: u.id, name: n, newCode: c, gender: gender }); 
-    } catch (e) { 
-      return toast('修改基本资料失败：' + e.message); 
-    }
-
-    // 👇 重点：把生日的保存单独拿出来，不管上面有没有报错，这里一定会执行！
-    try {
-      const { error } = await Auth.sb.from('profiles').update({ birthday: birthday }).eq('user_id', u.uid);
+      
+      // 2. 👇 核心修复：调用我们刚建的 RPC 函数来改生日
+      const { error } = await Auth.sb.rpc('update_student_birthday', { 
+        p_student_id: u.uid, 
+        p_birthday: birthday 
+      });
       if (error) throw error;
-    } catch (e) {
-      console.error("保存生日失败", e);
-      toast('⚠️ 资料改了，但生日保存失败');
+      
+    } catch (e) { 
+      return toast('修改失败：' + e.message); 
     }
   
-    if (u.id === me.id && c !== u.id) { alert('你的登录账号已改成 ' + c + '，请用新账号重新登录。'); return Auth.logout(); }
-    render(); toast('✅ 已修改资料和生日');
+    if (u.id === me.id && c !== u.id) { 
+      alert('你的登录账号已改成 ' + c + '，请用新账号重新登录。'); 
+      return Auth.logout(); 
+    }
+  
+    render(); 
+    toast('✅ 资料和生日已保存'); 
   },
   async promote() {
     const users = Auth.users(), cs = myClasses(), groups = {}, lines = [];
