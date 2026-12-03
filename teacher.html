@@ -263,6 +263,9 @@ details.card[open] summary::before { transform: rotate(90deg); }
           <option value="F">F (女)</option>
         </select>
       </label>
+      <label>生日（选填，6位数字）
+        <input id="n-birthday" maxlength="6" placeholder="如 190120">
+      </label>
       <button class="b" data-a="add">添加</button>
     </div>
     <div style="margin-top:8px;font-size:.82rem;color:var(--muted)">学号规则：p + 入学年份后两位 + 3 位序号。例如 2026 年入读一年级的第 1 位同学是 p26001，一直用到六年级毕业都不用改，系统会自动算出他现在读几年级。</div>
@@ -682,19 +685,33 @@ function render() {
   async add() {
     const id = $('n-id').value.trim(), name = $('n-name').value.trim();
     const gender = $('n-gender').value; 
+    const birthday = $('n-birthday').value.trim(); // 👈 获取生日
     if (!/^[A-Za-z0-9_-]{2,20}$/.test(id)) return toast('学号只能是 2-20 位字母、数字、- 或 _');
     if (!name) return toast('请填写姓名');
     
-    // 👇 核心修改：如果老师留空，自动把密码设为“学号+pets”
+    // 👇 校验生日格式（如果有填的话）
+    if (birthday && !/^\d{6}$/.test(birthday)) {
+      return toast('生日必须是6位数字，如 190120');
+    }
+  
     const pw = $('n-pw').value.trim() || (id + 'pets');
     if (pw.length < 6) return toast('密码至少 6 位');
     if (!curClass) return toast('请先选择班级（没有班级请让管理员先创建）');
     if (!/^p\d{5}$/.test(id.toLowerCase()) && !confirm('学号不是推荐格式：p + 入学年份后两位 + 3 位序号（例如 p26001）。\n仍然用这个学号添加吗？')) return;
+    
     try { 
-      await Auth.call('createStudent', { code: id, name, password: pw, classId: curClass, gender: gender }); // 👉 把 gender 傳過去
+      // 1. 先通过 Edge Function 创建账号
+      await Auth.call('createStudent', { code: id, name, password: pw, classId: curClass, gender: gender }); 
+      
+      // 2. 👇 如果填了生日，直接更新到数据库
+      if (birthday) {
+        await Auth.sb.from('profiles').update({ birthday: birthday }).eq('code', id.toLowerCase());
+      }
     }
     catch (e) { return toast('添加失败：' + e.message); }
-    ['n-id', 'n-name', 'n-pw'].forEach(i => $(i).value = '');
+    
+    // 清空输入框
+    ['n-id', 'n-name', 'n-pw', 'n-birthday'].forEach(i => $(i).value = '');
     $('n-gender').value = 'M';
     render();
     toast(`已添加 ${name}（学号会统一转成小写）`);
@@ -745,6 +762,11 @@ function render() {
     if (code === null) return;
     let gender = prompt('性别（输入 M 为男生，F 为女生）', u.gender || 'M');
     if (gender === null) return;
+    // 👇 新增：输入 6 位生日
+    let birthday = prompt('输入生日（6位数字，如 2019年1月20日输入 190120）\n如果不填，请直接点取消', u.birthday || '');
+    if (birthday === null) birthday = u.birthday || ''; 
+    if (birthday && !/^\d{6}$/.test(birthday)) return toast('生日必须是6位数字，例如 190120');
+    
     gender = gender.trim().toUpperCase(); 
     if (gender !== 'M' && gender !== 'F') {
       return toast('性别只能输入 M 或 F');
@@ -753,9 +775,11 @@ function render() {
     if (!n) return toast('姓名不能为空');
     if (n === u.name && c === u.id && gender === u.gender) return;
     if (c !== u.id && u.role === 'student' && !/^p\d{5}$/.test(c) && !confirm('学号不是推荐格式：p + 入学年份后两位 + 3 位序号（例如 p26001）。\n仍然改成这个吗？')) return;
+    // 找到原有的 try { await Auth.call('updateUser', ...) } 替换为：
     try { 
-      // 👉 把 gender 一起传给后端更新
       await Auth.call('updateUser', { code: u.id, name: n, newCode: c, gender: gender }); 
+      // 👇 新增：把生日更新到数据库
+      await Auth.sb.from('profiles').update({ birthday: birthday }).eq('user_id', u.uid);
     } catch (e) { 
       return toast('修改失败：' + e.message); 
     }
@@ -816,14 +840,21 @@ function render() {
     try { await Auth.call('deleteUser', { code: id }); } catch (e) { return toast('删除失败：' + e.message); }
     render(); toast('已删除');
   },
-    async resetDefaultPw(id) {
-    if (!confirm(`确定要把 ${id} 的密码一键重置为默认密码【${id}pets】吗？`)) return;
+  async resetDefaultPw(id) {
+    const stu = Auth.users().find(u => u.id === id);
+    // 👇 如果学生有生日，密码默认变成 生日+pets（如 190120pets）；没有就还是 学号+pets
+    const suggestPw = (stu.birthday ? stu.birthday : id.toLowerCase()) + 'pets'; 
+  
+    const input = prompt(`请确认 ${stu.name}（${id}）的默认密码：\n建议格式：生日+pets (如 190120pets)`, suggestPw);
+    if (input === null) return;
+    if (input.length < 6) return toast('密码至少 6 位');
+    
     try {
-      await Auth.call('resetPassword', { code: id, password: id.toLowerCase() + 'pets' });
+      await Auth.call('resetPassword', { code: id, password: input.toLowerCase() });
+      toast(`✅ ${stu.name} 的密码已重置为：${input.toLowerCase()}`);
     } catch (e) { 
       return toast('重置失败：' + e.message); 
     }
-    toast(`密码已重置为：${id.toLowerCase()}pets`);
   },
   async reset(id) {
     

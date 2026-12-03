@@ -62,7 +62,7 @@ const Auth = (() => {
 
   async function refresh() {
     const rs = await Promise.all([
-      sb.from('profiles').select('user_id,code,name,role,is_admin,class_id,gender'),
+      sb.from('profiles').select('user_id,code,name,role,is_admin,class_id,gender,birthday'),
       sb.from('classes').select('id,name').order('created_at'),
       sb.from('teacher_classes').select('teacher_id,class_id'),
       sb.from('notices').select('*').order('created_at', { ascending: false }),
@@ -92,7 +92,7 @@ const Auth = (() => {
       form: x.form, descr: x.descr, hit: x.hit_rate, mult: Number(x.mult), heal: Number(x.heal_pct), max_uses: x.max_uses })); // 👈 加了 max_uses
     const tcm = {};
     tc.forEach(x => (tcm[x.teacher_id] ||= []).push(x.class_id));
-    U = p.map(x => ({ uid: x.user_id, id: x.code, name: x.name, role: x.role, gender: x.gender || 'M', admin: x.is_admin, classId: x.class_id, classIds: tcm[x.user_id] || [] }));
+    U = p.map(x => ({ uid: x.user_id, id: x.code, name: x.name, role: x.role, gender: x.gender || 'M', admin: x.is_admin, classId: x.class_id, classIds: tcm[x.user_id] || [], birthday: x.birthday || '' }));
     C = c;
     N = n.map(x => ({ id: x.id, classId: x.class_id, batch: x.batch, important: x.important, type: x.type, subject: x.subject, title: x.title,
       body: x.body, coins: x.coins, stars: x.stars, needProof: x.need_proof, date: x.created_at.slice(0, 10), subs: {} }));

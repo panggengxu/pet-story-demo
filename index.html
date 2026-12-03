@@ -14,13 +14,13 @@
   border-radius: 10px;
 }
 #inventory-container::-webkit-scrollbar-thumb {
-  background: var(--muted);
+  background: var(--d);
   border-radius: 10px;
 }
 #inventory-container::-webkit-scrollbar-thumb:hover {
   background: var(--primary);
 }
-:root{--bg:#f4f7fe;--card:#fff;--primary:#4318ff;--accent:#ffb800;--text:#2b3674;--muted:#a3aed0;--border:#e9edf7;--ok:#05cd99;--soft:#f8f9fc}
+:root{--bg:#f4f7fe;--card:#fff;--primary:#4318ff;--accent:#ffb800;--text:#2b3674;--d:#a3aed0;--border:#e9edf7;--ok:#05cd99;--soft:#f8f9fc}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
 body{background:var(--bg);color:var(--text);padding:16px}
 .container{max-width:1100px;margin:0 auto}
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:768px){.grid-2{grid-template-columns:1fr}}
 .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.03);margin-bottom:16px}
-.card-title{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.card-title{font-size:.75rem;color:var(--d);font-weight:700;text-transform:uppercase;margin-bottom:4px}
 .card-heading{font-size:1.1rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 .stat-row{display:flex;gap:10px;margin-bottom:14px}.stat{background:var(--soft);padding:10px;border-radius:10px;flex:1}
 .subject-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
@@ -67,11 +67,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pet-img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
 .rank-tag{font-size:.8rem;background:#eee;padding:2px 8px;border-radius:6px}
 .slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.gear-slot{background:var(--soft);border:1px dashed var(--muted);border-radius:8px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);text-align:center;padding:2px}
+.gear-slot{background:var(--soft);border:1px dashed var(--d);border-radius:8px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.75rem;color:var(--d);text-align:center;padding:2px}
 .gear-slot.equipped{border:1px solid var(--primary);background:var(--bg);color:var(--text);font-weight:bold}
 .unequip{background:none;border:none;color:#d33;cursor:pointer;font-size:.75rem;padding:6px 8px}
 .inv-item{border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;background:var(--soft);width:100px}
-.hint{font-size:.85rem;color:var(--muted)}
+.hint{font-size:.85rem;color:var(--d)}
 .music-item,.rank-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);font-size:.9rem;gap:10px}
 .music-cat{font-weight:bold;font-size:.95rem;color:var(--primary);margin:16px 0 8px;border-bottom:2px solid var(--border);padding-bottom:4px}
 .msg-item{background:var(--soft);padding:8px;border-radius:8px;margin-bottom:6px;overflow-wrap:anywhere}
@@ -175,7 +175,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 .stat-label {
   font-size: 0.72rem;
-  color: var(--muted);
+  color: var(--d);
   font-weight: 700;
   text-transform: uppercase;
   margin-bottom: 4px;
@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 }
 .stat-value span {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--d);
 }
 .stat-rank {
   font-size: 0.7rem;
@@ -220,6 +220,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   justify-content: center;
   font-size: 1.4rem;
 }
+
 </style>
 </head>
 <body>
@@ -229,8 +230,9 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       🐾 Pets Story Pro · <span id="me-name"></span> 
       <span style="display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:.8rem;font-weight:normal">
         🔊 <input id="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.5" style="width:80px;cursor:pointer" title="调整音乐音量">
-        <button class="tab-btn" data-action="toggleBgm" id="bgm-toggle-btn" style="padding:4px 8px">mute 🔇</button>
+        <button class="tab-btn" data-action="toggleBgm" id="bgm-toggle-btn" style="padding:4px 8px"> 🔇</button>
       </span>
+      <button class="tab-btn" data-action="openGuide" style="margin-left:8px; font-weight:bold; color:var(--primary);">❓ 玩法</button>
       <button class="tab-btn" data-action="logout" style="margin-left:8px">退出</button>
     </div>
     <div class="tabs" role="tablist">
@@ -1293,7 +1295,7 @@ function renderSubs() {                                    // 签到由老师在
     const done = (rec[`${today()}|${Auth.CHECKIN}|${sub}`] || []).includes(me.id);
     box.append(el('div', { className: 'subject-item' + (done ? ' done' : '') },
       el('span', { textContent: sub, style: 'font-weight:600;font-size:.9rem' }),
-      el('span', { textContent: done ? '✅ 老师已签到' : '⏳ 等老师签到', style: done ? 'color:var(--ok);font-weight:700;font-size:.85rem' : 'color:var(--muted);font-size:.85rem' })));
+      el('span', { textContent: done ? '✅ 老师已签到' : '⏳ 等老师签到', style: done ? 'color:var(--ok);font-weight:700;font-size:.85rem' : 'color:var(--d);font-size:.85rem' })));
   });
 }
 function renderSlots() {
@@ -1692,7 +1694,7 @@ const ACTIONS = {
       },
         el('img', { src: pt.stages[0].img, style: 'width:40px; height:40px; object-fit:contain; margin:0 auto' }),
         el('div', { style: 'font-size:.7rem; font-weight:bold; margin-top:4px' }, pt.name),
-        el('div', { style: 'font-size:.6rem; color:var(--muted)' }, pt.theme)
+        el('div', { style: 'font-size:.6rem; color:var(--d)' }, pt.theme)
       );
     }));
     openModal('test-pet-modal');
@@ -2001,13 +2003,13 @@ saveSkills() {
   },
   
   toggleBgm() {
-    if (player.muted) {
-      player.muted = false;
-      $('bgm-toggle-btn').textContent = 'mute 🔇';
+    if (player.d) {
+      player.d = false;
+      $('bgm-toggle-btn').textContent = ' 🔇';
       toast('🔊 音乐已开启');
     } else {
-      player.muted = true;
-      $('bgm-toggle-btn').textContent = 'unmute 🔊';
+      player.d = true;
+      $('bgm-toggle-btn').textContent = 'un 🔊';
       toast('🔇 音乐已关闭');
     }
   },
@@ -2530,6 +2532,7 @@ toWarehouse({ id }) {
     state.inventory.splice(i, 1); save(); pushSave(true); giftBusy = false; render(); openGift(giftTo);
     toast(`🎁 已送出【${it.name}】`);
   },
+  openGuide() { openModal('guide-modal'); },
   logout() { Auth.logout(); }
 };
 
@@ -3019,6 +3022,56 @@ async function poll() {                                    // 同步老师新发
   try { await Auth.refresh(); await claim(); render(); } catch (e) { /* 网络不好时下次再试 */ }
 }
 Auth.ready.then(async () => {
+  // 👇 新增：生日彩蛋检测 (匹配 yymmdd 的后四位)
+  const myInfo = Auth.users().find(u => u.id === me.id);
+  
+  // 获取今天的 月日 (比如 1月20日 就是 '0120')
+  const todayMD = String(new Date().getMonth() + 1).padStart(2, '0') + String(new Date().getDate()).padStart(2, '0');
+  const todayFull = today(); 
+  
+  // 如果数据库里存了生日(6位)，且后四位等于今天的月日
+  if (myInfo && myInfo.birthday && myInfo.birthday.length === 6) {
+    const bdayMD = myInfo.birthday.substring(2); // 提取后四位 (190120 -> 0120)
+    
+    if (bdayMD === todayMD) {
+      const lastBirthdayClaim = localStorage.getItem('birthday_claimed_' + me.id);
+      if (lastBirthdayClaim !== todayFull) {
+        // 发礼物：1000金币 + 50星星 + 500经验
+        state.coins += 1000;
+        state.stars += 50;
+        state.petExp = (state.petExp || 0) + 500;
+        save(); pushSave(true);
+        localStorage.setItem('birthday_claimed_' + me.id, todayFull);
+        
+        setTimeout(() => {
+          const bdayHtml = `
+            <div class="modal-box" style="text-align:center; background:linear-gradient(135deg,#fff0f5,#ffe4e1); border:2px solid #ffb6c1;">
+              <div style="font-size:4rem; margin-bottom:10px; animation: arenaIdle 2s infinite;">🎂</div>
+              <h3 style="color:#d11a2a; margin-bottom:10px;">🎉 生日快乐！${myInfo.name} 🎉</h3>
+              <div style="font-size:0.95rem; color:var(--text); line-height:1.6; margin-bottom:15px;">
+                今天是你的生日，老师为你准备了专属礼物！<br>
+                🪙 1000 金币　⭐ 50 星星　✨ 500 经验
+              </div>
+              <button class="btn-action btn-block" style="background:#ff69b4; color:#fff;" onclick="document.getElementById('bday-modal').remove()">谢谢老师！🥰</button>
+            </div>
+          `;
+          const div = document.createElement('div');
+          div.id = 'bday-modal';
+          div.className = 'modal-overlay open';
+          div.innerHTML = bdayHtml;
+          document.body.appendChild(div);
+        }, 1500);
+      }
+    }
+  }
+
+  // 👇 下面保留你原本的版本更新检测 (const APP_VERSION = 'v1.2'; ...)
+  const APP_VERSION = 'v1.3'; // 👈 以后每次更新，就把这里的数字改一下（比如 v1.3）
+  const lastVersion = localStorage.getItem('pets_seen_version');
+  if (lastVersion !== APP_VERSION) {
+    setTimeout(() => openModal('update-modal'), 1000); // 延迟 1 秒弹出，避免打扰页面加载
+    localStorage.setItem('pets_seen_version', APP_VERSION);
+  }
   // 👇 新增：如果是老师或测试号，显示每日工资按钮
   if (me.id.startsWith('teacher') || me.id.startsWith('test')) {
     const btn = $('teacher-daily-btn');
@@ -3034,9 +3087,9 @@ Auth.ready.then(async () => {
   }  // 1. 绑定音量调节滑块
   $('bgm-volume').addEventListener('input', e => {
     player.volume = e.target.value;
-    if (player.volume > 0 && player.muted) {
-      player.muted = false;
-      $('bgm-toggle-btn').textContent = 'mute 🔇';
+    if (player.volume > 0 && player.d) {
+      player.d = false;
+      $('bgm-toggle-btn').textContent = ' 🔇';
     }
   });
 
@@ -3065,7 +3118,7 @@ render();
 
   // 💡 如果浏览器拦截了自动播放，监听玩家在网页上的第一次点击来唤醒音乐
   const unlockAudio = () => {
-    if (player.paused && !player.muted) {
+    if (player.paused && !player.d) {
       playHomeBgm();
     }
     document.removeEventListener('click', unlockAudio);
@@ -3239,7 +3292,7 @@ render();
       poll(); 
       
       // 如果之前是在播放的，且没静音，就重新获取音乐并播放
-      if (window.wasPlayingBeforeHidden && !player.muted) {
+      if (window.wasPlayingBeforeHidden && !player.d) {
         window.wasPlayingBeforeHidden = false;
         const isDuelModal = document.getElementById('duel-modal')?.classList.contains('open');
         if (isDuelModal) {
@@ -3302,6 +3355,59 @@ render();
     <h3 style="color:var(--primary); margin-bottom:12px">🧪 自选宠物（测试专用）</h3>
     <div id="test-pet-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); gap:10px; max-height:400px; overflow-y:auto; padding:4px;"></div>
     <button class="btn-action btn-block" style="margin-top:16px" data-action="close">关闭</button>
+  </div>
+</div>
+<!-- 👇 版本更新弹窗 👇 -->
+<div id="update-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box" style="text-align:left; width:min(400px, 90vw); max-height:85vh; overflow-y:auto;">
+    <div style="text-align:center; font-size:3rem; margin-bottom:10px;">🎉</div>
+    <h3 style="margin-bottom:12px; color:var(--primary); text-align:center;">全新版本 V1.3 上线！</h3>
+    <div style="background:var(--soft); padding:12px; border-radius:10px; font-size:.9rem; line-height:1.8; margin-bottom:20px;">
+      <div>🎂 <b>新增：</b> 专属生日彩蛋！生日当天登录，会有 1000 金币、50 星星和 500 经验惊喜礼物！</div>
+      <div>🎵 <b>新增：</b> 传说之下 (Undertale) 全系神曲上线，快去音乐盒解锁！</div>
+      <div>📖 <b>新增：</b> 右上角新增【❓ 玩法】按钮，不知道怎么玩随时点开看！</div>
+      <div>💬 <b>优化：</b> 留言墙大升级，现在可以分类看同班留言和全服留言啦。</div>
+      <div>👩‍🏫 <b>优化：</b> 修复了老师津贴和多处排版问题，体验更丝滑！</div>
+    </div>
+    <button class="btn-action btn-block" data-action="close">我知道啦，开始游戏 🚀</button>
+  </div>
+</div>
+
+<!-- 👇 玩法大全弹窗 👇 -->
+<div id="guide-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box" style="text-align:left; width:min(450px, 95vw); max-height:85vh; overflow-y:auto;">
+    <h3 style="margin-bottom:12px; color:var(--primary); text-align:center;">📖 玩法大全</h3>
+    <div class="hint" style="margin-bottom:12px; text-align:center;">点击下方标题展开查看详细说明</div>
+    
+    <details class="card" style="margin-bottom:8px; padding:12px;">
+      <summary style="font-weight:bold; cursor:pointer; color:var(--text);">🐾 怎么养成宠物？</summary>
+      <div class="hint" style="margin-top:8px; font-size:.85rem; line-height:1.6;">
+        去“商店”抽盲盒孵化宠物！点击首页的宠物可以喂食、陪玩、摸摸，增加心情和亲密度。宠物升级后可以穿戴装备（仓库里穿戴），战力会大幅提升！
+      </div>
+    </details>
+
+    <details class="card" style="margin-bottom:8px; padding:12px;">
+      <summary style="font-weight:bold; cursor:pointer; color:var(--text);">⚔️ 怎么和同学对战？</summary>
+      <div class="hint" style="margin-top:8px; font-size:.85rem; line-height:1.6;">
+        去“社交”加同学为好友，然后点击好友旁边的“⚔️ 挑战”。对战需要选择技能（注意 PP 值和命中率），如果你中毒或麻痹了，记得及时回血！
+      </div>
+    </details>
+
+    <details class="card" style="margin-bottom:8px; padding:12px;">
+      <summary style="font-weight:bold; cursor:pointer; color:var(--text);">🎵 音乐盒有什么用？</summary>
+      <div class="hint" style="margin-top:8px; font-size:.85rem; line-height:1.6;">
+        可以用金币解锁神曲（比如 Undertale 系列）。解锁后可以设为大厅音乐或战斗音乐，让整个游戏充满你自己的风格！
+      </div>
+    </details>
+
+    <details class="card" style="margin-bottom:8px; padding:12px;">
+      <summary style="font-weight:bold; cursor:pointer; color:var(--text);">🪙 怎么赚金币？</summary>
+      <div class="hint" style="margin-top:8px; font-size:.85rem; line-height:1.6;">
+        老师每天会给你“签到”，签到能拿金币和星星。做功课、默写也能赚经验和金币。还有每日登录奖励，千万不要错过！
+      </div>
+    </details>
+
+    <button class="btn-action btn-block" style="margin-top:16px;" data-action="close">关闭，我去玩了 🎮</button>
   </div>
 </div>
 </body>
