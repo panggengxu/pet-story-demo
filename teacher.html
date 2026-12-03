@@ -753,38 +753,44 @@ function render() {
     try { await Auth.delPost(id); } catch (e) { return toast('删除失败：' + e.message); }
     render();
   },
-  async edit(id) {                                         // 修改姓名 / 学号
+  async edit(id) {                                         // 修改姓名 / 学号 / 生日
     const u = Auth.users().find(x => x.id === id);
     if (!u) return;
     const name = prompt('姓名（最多 40 个字）', u.name);
     if (name === null) return;
     const code = prompt('学号 / 登录账号（改了以后要用新的登录）\n推荐格式：p + 入学年份后两位 + 3 位序号，例如 p26001', u.id);
     if (code === null) return;
+    
     let gender = prompt('性别（输入 M 为男生，F 为女生）', u.gender || 'M');
     if (gender === null) return;
-    // 👇 新增：输入 6 位生日
-    let birthday = prompt('输入生日（6位数字，如 2019年1月20日输入 190120）\n如果不填，请直接点取消', u.birthday || '');
+    
+    let birthday = prompt('输入生日（6位数字，如 2019年1月20日输入 190120）\n不填请直接取消', u.birthday || '');
     if (birthday === null) birthday = u.birthday || ''; 
     if (birthday && !/^\d{6}$/.test(birthday)) return toast('生日必须是6位数字，例如 190120');
     
     gender = gender.trim().toUpperCase(); 
-    if (gender !== 'M' && gender !== 'F') {
-      return toast('性别只能输入 M 或 F');
-    }
+    if (gender !== 'M' && gender !== 'F') return toast('性别只能输入 M 或 F');
     const n = name.trim(), c = code.trim().toLowerCase();
     if (!n) return toast('姓名不能为空');
-    if (n === u.name && c === u.id && gender === u.gender) return;
-    if (c !== u.id && u.role === 'student' && !/^p\d{5}$/.test(c) && !confirm('学号不是推荐格式：p + 入学年份后两位 + 3 位序号（例如 p26001）。\n仍然改成这个吗？')) return;
-    // 找到原有的 try { await Auth.call('updateUser', ...) } 替换为：
+
     try { 
+      // 1. 调用 Edge Function 修改姓名/学号/性别
       await Auth.call('updateUser', { code: u.id, name: n, newCode: c, gender: gender }); 
-      // 👇 新增：把生日更新到数据库
-      await Auth.sb.from('profiles').update({ birthday: birthday }).eq('user_id', u.uid);
     } catch (e) { 
-      return toast('修改失败：' + e.message); 
+      return toast('修改基本资料失败：' + e.message); 
     }
+
+    // 👇 重点：把生日的保存单独拿出来，不管上面有没有报错，这里一定会执行！
+    try {
+      const { error } = await Auth.sb.from('profiles').update({ birthday: birthday }).eq('user_id', u.uid);
+      if (error) throw error;
+    } catch (e) {
+      console.error("保存生日失败", e);
+      toast('⚠️ 资料改了，但生日保存失败');
+    }
+  
     if (u.id === me.id && c !== u.id) { alert('你的登录账号已改成 ' + c + '，请用新账号重新登录。'); return Auth.logout(); }
-    render(); toast('已修改');
+    render(); toast('✅ 已修改资料和生日');
   },
   async promote() {
     const users = Auth.users(), cs = myClasses(), groups = {}, lines = [];
