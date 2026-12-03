@@ -233,6 +233,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         <button class="tab-btn" data-action="toggleBgm" id="bgm-toggle-btn" style="padding:4px 8px"> 🔇</button>
       </span>
       <button class="tab-btn" data-action="openGuide" style="margin-left:8px; font-weight:bold; color:var(--primary);">❓ 玩法</button>
+      <button class="tab-btn" data-action="openUpdate" style="margin-left:8px; font-weight:bold; color:var(--accent);">📢 更新公告</button>
       <button class="tab-btn" data-action="logout" style="margin-left:8px">退出</button>
     </div>
     <div class="tabs" role="tablist">
@@ -2531,6 +2532,7 @@ toWarehouse({ id }) {
     toast(`🎁 已送出【${it.name}】`);
   },
   openGuide() { openModal('guide-modal'); },
+  openUpdate() { openModal('update-modal'); }, // 👈 新增：随时查看更新公告
   logout() { Auth.logout(); }
 };
 
