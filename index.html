@@ -3044,10 +3044,23 @@ Auth.ready.then(async () => {
         localStorage.setItem('birthday_claimed_' + me.id, todayFull);
         
         setTimeout(() => {
+          // 👇 新增：计算年龄
+          let ageText = '';
+          if (myInfo.birthday && myInfo.birthday.length === 6) {
+            // 提取前两位年份，比如 '19' 变成 2019
+            const birthYear = 2000 + parseInt(myInfo.birthday.substring(0, 2));
+            const currentYear = new Date().getFullYear();
+            const age = currentYear - birthYear;
+            if (age > 0 && age < 100) {
+              ageText = `${age} 岁`; // 如果算出来是 8，就显示 "8 岁"
+            }
+          }
+
           const bdayHtml = `
             <div class="modal-box" style="text-align:center; background:linear-gradient(135deg,#fff0f5,#ffe4e1); border:2px solid #ffb6c1;">
               <div style="font-size:4rem; margin-bottom:10px; animation: arenaIdle 2s infinite;">🎂</div>
-              <h3 style="color:#d11a2a; margin-bottom:10px;">🎉 生日快乐！${myInfo.name} 🎉</h3>
+              <!-- 👇 把 ageText 插入到标题中 -->
+              <h3 style="color:#d11a2a; margin-bottom:10px;">🎉 ${ageText}生日快乐！${myInfo.name} 🎉</h3>
               <div style="font-size:0.95rem; color:var(--text); line-height:1.6; margin-bottom:15px;">
                 今天是你的生日，老师为你准备了专属礼物！<br>
                 🪙 1000 金币　⭐ 50 星星　✨ 500 经验
