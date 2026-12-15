@@ -1482,6 +1482,10 @@ function shrink(file, max = 720) {
 }
 let proofFor = null, proofData = null;
 
+// ===== 毕业班（代办）：这个班的学生不参与战力榜 / 封神榜 =====
+const GRAD_CLASS_KEY = '毕业';
+const isGradClassName = n => !!n && String(n).includes(GRAD_CLASS_KEY);
+
 // ===== 封神榜：各科前十名；同一个人只算他最好的一次成绩；同分并列 =====
 let hofSubj = Auth.SUBJECTS[0]; // 默认显示第一科（华文）
 let hofScope = 'all'; // 默认查看全中心
@@ -1499,6 +1503,14 @@ document.querySelectorAll('[data-action="setHofScope"]').forEach(b => b.classLis
 // 👇 过滤数据（只保留科目判定和班级判定）
 const all = Auth.hall().filter(e => {
   if (e.subject !== hofSubj) return false;
+
+  // 👇 毕业班学生不上封神榜
+  if (isGradClassName(e.classLabel)) return false;
+  if (e.studentId) {
+    const _stu = Auth.users().find(u => u.uid === e.studentId);
+    const _cls = _stu ? Auth.classes().find(c => c.id === _stu.classId) : null;
+    if (_cls && isGradClassName(_cls.name)) return false;
+  }
   
   // 如果点击了“我的班级”，则只保留同班同学
   if (hofScope === 'class') {
@@ -1756,8 +1768,11 @@ async function renderRankingList() {
 
   try {
     // 调用刚才新建的数据库函数
-    const { data: dbList, error } = await Auth.sb.rpc('get_leaderboard', { p_scope: currentRankScope });
+    const { data: rawList, error } = await Auth.sb.rpc('get_leaderboard', { p_scope: currentRankScope });
     if (error) throw error;
+
+    // 👇 毕业班学生不进战力榜
+    const dbList = (rawList || []).filter(u => !isGradClassName(u.class_name));
 
         // 👇 计算全中心和班级排名
     const allSorted = [...dbList].sort((a, b) => (b.total_power || 0) - (a.total_power || 0));
