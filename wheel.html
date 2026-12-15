@@ -92,7 +92,56 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--red)}
 .lot .nm { flex: 1; writing-mode: vertical-rl; font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: clamp(2.4rem, 9vw, 3.4rem); color: #4a2a12; letter-spacing: .15em; padding: 20px 0; display: grid; place-items: center; }
 @keyframes rise { from { transform: translateY(60vh) rotate(-8deg); opacity: 0; } }
 #ok { font: inherit; font-weight: 700; font-size: 1.05rem; padding: 12px 44px; border: 0; border-radius: 999px; background: #fff3d6; color: #4a2a12; cursor: pointer; }
+/* 英文名：横排、按单词换行；中文名保持竖排 */
+.lot.latin { width: min(82vw, 280px); min-height: 0; }
+.lot.latin .nm { writing-mode: horizontal-tb; letter-spacing: .02em; line-height: 1.25; text-align: center; padding: 36px 16px 40px; font-size: clamp(2.2rem, 11vw, 3rem); align-content: center; justify-items: center; }
+.lot.latin .nm span { display: block; }
+/* 抽不了时的按钮状态 */
+#go-wheel:disabled, #go-jar:disabled, #go-rain:disabled, #go-gacha:disabled { background: #b9bdd0; box-shadow: 0 4px 0 #8e92a8; color: #f4f5fa; cursor: not-allowed; transform: none; letter-spacing: .05em; }
+#go-wheel:disabled { border-color: #e6e8f2; }
+.knob:disabled { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+/* ===== 转盘结果：白色卡片 ===== */
+#modal-wheel{background:#0c1030cc}
+.wcard{background:#fff;color:#24306b;border-radius:28px;padding:34px 28px 26px;width:min(340px,88vw);text-align:center;animation:popCard .55s cubic-bezier(.2,1.6,.4,1);border:6px solid var(--gold)}
+.wcard p{color:#6b76a8}
+.wcard .winner{font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:clamp(1.8rem,10vw,3rem);line-height:1.2;color:var(--hub);margin:8px 0 22px;overflow-wrap:anywhere}
+.wcard button{width:100%;font:inherit;font-weight:700;font-size:1.05rem;padding:13px;border:0;border-radius:999px;background:#24306b;color:#fff;cursor:pointer}
+@keyframes popCard{from{transform:scale(.4);opacity:0}}
+
+/* ===== 扭蛋结果：胶囊打开 ===== */
+#modal-gacha{background:#1d0b18cc;gap:28px}
+#modal-gacha.quake{animation:quake .5s}
+.big{position:relative;width:min(70vw,260px);aspect-ratio:1;animation:popBig .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popBig{from{transform:scale(.2) rotate(-90deg)}}
+.big.shake{animation:wob .75s ease-in-out infinite;filter:drop-shadow(0 0 22px var(--c))}
+.big.open{animation:floatUp 1.8s ease-in-out .9s infinite alternate}
+@keyframes floatUp{to{transform:translateY(-10px)}}
+@keyframes wob{0%,100%{transform:rotate(0)}15%{transform:rotate(-8deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-12deg) scale(1.05)}60%{transform:rotate(12deg) scale(1.05)}75%{transform:rotate(-16deg) scale(1.1)}90%{transform:rotate(16deg) scale(1.12)}}
+.ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid var(--rc);opacity:0;pointer-events:none}
+.open .ring{animation:ringOut .8s ease-out}
+@keyframes ringOut{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(9)}}
+.rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(var(--ray,#ffe7a055) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 32%);mask:radial-gradient(circle,#000 0,transparent 32%);opacity:0;transition:opacity .6s;animation:raysSpin 16s linear infinite;pointer-events:none}
+#modal-gacha.lit .rays{opacity:1}
+@keyframes raysSpin{to{transform:rotate(1turn)}}
+.g-title{position:relative;z-index:6;color:var(--rc,#ffe27a);font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:clamp(1.8rem,7vw,2.4rem);text-shadow:0 0 14px var(--rc,#ffb300),0 2px 0 #0006;opacity:0;transform:scale(.4);transition:.5s cubic-bezier(.2,1.6,.4,1) .35s}
+#modal-gacha.lit .g-title{opacity:1;transform:none}
+.half{position:absolute;left:0;right:0;height:50%;pointer-events:none;border:4px solid #0002;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.half.t{top:0;border-radius:999px 999px 0 0;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--c);border-bottom:0}
+.half.b{bottom:0;border-radius:0 0 999px 999px;background:#fff;border-top:0}
+.open .half.t{transform:translate(-38%,-28%) rotate(-55deg)}
+.open .half.b{transform:translate(38%,28%) rotate(45deg)}
+.paper{position:absolute;z-index:3;inset:22%;display:grid;place-items:center;background:#fffbea;border-radius:10px;box-shadow:0 6px 18px #0003;font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:clamp(1.8rem,8vw,2.6rem);line-height:1.15;color:#3b1d3a;text-align:center;overflow-wrap:anywhere;padding:6px;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.6,.4,1) .25s}
+.open .paper{transform:scale(1.35)}
+.paper::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,#fffc 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:shine 2.2s 1s infinite}
+@keyframes shine{to{background-position:150% 0}}
+#ok-gacha{position:relative;z-index:5;margin-top:40px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s .9s,transform .4s .9s,visibility 0s 1.3s;font:inherit;font-weight:700;font-size:1.05rem;padding:12px 44px;border:0;border-radius:999px;background:#fff;color:#3b1d3a;cursor:pointer}
+#modal-gacha.lit #ok-gacha{opacity:1;visibility:visible;transform:none;transition:opacity .4s .9s,transform .4s .9s,visibility 0s .9s}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:11}
+.flash.go{animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.big.open,.big.shake,#modal-gacha.quake,.open .ring,.rays,.paper::after{animation:none}.half,.paper{transition-duration:.01s}}
 </style>
 </head>
 <body>
@@ -150,9 +199,25 @@ canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 <!-- 结果弹窗 -->
 <div class="modal" id="modal" role="dialog" aria-modal="true">
-  <div class="lot"><div class="tip" id="modal-tip">被选中啦</div><div class="nm" id="winner-modal"></div></div>
+  <div class="lot" id="lot"><div class="tip" id="modal-tip">被选中啦</div><div class="nm" id="winner-modal"></div></div>
   <button id="ok">好的</button>
 </div>
+<!-- 转盘结果 -->
+<div class="modal" id="modal-wheel" role="dialog" aria-modal="true">
+  <div class="wcard">
+    <div style="font-size:3.2rem">🎉</div>
+    <p>被选中的幸运儿是</p>
+    <div class="winner" id="winner-wheel"></div>
+    <button id="ok-wheel">好的</button>
+  </div>
+</div>
+<!-- 扭蛋结果 -->
+<div class="modal" id="modal-gacha" role="dialog" aria-modal="true" aria-label="扭蛋结果">
+  <div class="rays"></div><div class="g-title">🎉 恭喜抽中</div>
+  <div class="big" id="big"><div class="ring"></div><div class="paper" id="winner-gacha"></div><div class="half t"></div><div class="half b"></div></div>
+  <button id="ok-gacha">好的</button>
+</div>
+<div class="flash" id="flash"></div>
 <canvas id="fx"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.1/dist/umd/supabase.js"></script>
@@ -175,7 +240,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let audio, rot=0, lastIdx=-1, els=[];
 let items=[], rainState='idle', mult=1, W=0, H=0, lanes=8, laneH=40, lastTime=performance.now();
-let turns=0;
+let turns=0, gachaCol='#ff5d73';
 
 for(let i=0;i<24;i++){const a=i*15*Math.PI/180,c=document.createElementNS(NS,'circle');c.setAttribute('cx',200+185*Math.sin(a));c.setAttribute('cy',200-185*Math.cos(a));c.setAttribute('r',5);c.setAttribute('class','bulb');$('bulbs').appendChild(c);}
 
@@ -189,7 +254,10 @@ function updateList() {
   });
   const n = list.length;
   $('hint').textContent = n ? `目前池子里有 ${n} 位同学，选择你喜欢的模式开始抽吧！` : '这个范围的同学都抽完了，点「重置名单」重新开始';
-  $('go-wheel').disabled = $('go-jar').disabled = $('go-rain').disabled = $('go-gacha').disabled = (n === 0);
+  const empty = (n === 0);
+  $('go-wheel').disabled = $('go-jar').disabled = $('go-rain').disabled = $('go-gacha').disabled = $('knob').disabled = empty;
+  $('go-wheel').textContent = empty ? '抽完了' : '开始'; $('go-jar').textContent = empty ? '抽完了' : '摇签';
+  $('go-rain').textContent = empty ? '抽完了' : '开始'; $('go-gacha').textContent = empty ? '抽完了' : '扭一下';
   $('drawn').innerHTML = drawn.map(d=>`<span>✓ ${d.name}</span>`).join('');
   drawWheel(); drawJar(); buildRain(); buildGacha();
 }
@@ -198,7 +266,7 @@ function updateList() {
 const pt=(r,deg)=>{const a=deg*Math.PI/180;return[200+r*Math.sin(a),200-r*Math.cos(a)]};
 function drawWheel(){
   const g=$('sectors'); g.innerHTML='';
-  const n=list.length; if(!n){ g.innerHTML='<circle cx="200" cy="200" r="170" fill="#c9cde0"/>'; return; }
+  const n=list.length; if(!n){ rot=0; $('rot').setAttribute('transform','rotate(0 200 200)'); g.innerHTML='<circle cx="200" cy="200" r="170" fill="#c9cde0"/><text x="200" y="285" text-anchor="middle" font-size="20" font-weight="700" fill="#7b80a0">名单已空，请先重置</text>'; return; }
   const span=360/n, fs=n>16?11:n>10?13:n>5?16:19;
   list.forEach((s,i)=>{
     let col=colors[i%colors.length]; if(n%colors.length===1 && i===n-1) col=colors[3];
@@ -282,12 +350,12 @@ function spinWheel(){
   const c=idx*span+span/2+(Math.random()-.5)*span*.7;
   const start=rot, end=start+360*(reduced?2:7)+((360-c-start%360)%360+360)%360;
   const dur=reduced?1500:4800, t0=performance.now();
-  (function f(now){ const t=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-t,4), r=start+(end-start)*e; rot=r; $('rot').setAttribute('transform',`rotate(${r} 200 200)`); const under=Math.floor(((360-r%360)%360)/span); if(under!==lastIdx){lastIdx=under; playTick();} if(t<1)requestAnimationFrame(f); else finishDraw('转盘'); })(t0);
+  (function f(now){ const t=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-t,4), r=start+(end-start)*e; rot=r; $('rot').setAttribute('transform',`rotate(${r} 200 200)`); const under=Math.floor(((360-r%360)%360)/span); if(under!==lastIdx){lastIdx=under; playTick();} if(t<1)requestAnimationFrame(f); else finishDraw('wheel'); })(t0);
 }
 function shakeJar(){
   if(busy||!list.length)return; busy=true; $('go-jar').disabled=true; winner=list[Math.floor(Math.random()*list.length)];
   const jar=$('jar'); jar.classList.add('shake'); const iv=setInterval(playRattle, 90);
-  setTimeout(()=>{ clearInterval(iv); jar.classList.remove('shake'); const s=els[Math.floor(Math.random()*els.length)]; if(s){ s.classList.add('out'); s.style.transform=`rotate(${s.dataset.r/3}deg) translateY(-70%)`; } setTimeout(()=>finishDraw('上上签'), reduced?200:750); }, reduced?400:1800);
+  setTimeout(()=>{ clearInterval(iv); jar.classList.remove('shake'); const s=els[Math.floor(Math.random()*els.length)]; if(s){ s.classList.add('out'); s.style.transform=`rotate(${s.dataset.r/3}deg) translateY(-70%)`; } setTimeout(()=>finishDraw('jar'), reduced?200:750); }, reduced?400:1800);
 }
 function startRain(){
   if(busy||rainState!=='idle' || !list.length) return; rainState='spin'; busy=true; $('go-rain').disabled=true; winner = items[Math.floor(Math.random()*items.length)].s;
@@ -301,28 +369,61 @@ function revealRain(){
 function spinGacha(){
   if(busy||!list.length)return; busy=true; $('go-gacha').disabled=$('knob').disabled=true;
   winner=list[Math.floor(Math.random()*list.length)];
-  const col=colors[Math.floor(Math.random()*colors.length)];
+  const col=gachaCol=colors[Math.floor(Math.random()*colors.length)];
   turns+=360; $('knob').style.transform=`rotate(${turns}deg)`; $('dome').classList.add('mix'); const iv=setInterval(clack,110);
   setTimeout(()=>{turns+=360;$('knob').style.transform=`rotate(${turns}deg)`},900);
   setTimeout(()=>{
     clearInterval(iv);$('dome').classList.remove('mix');
     const d=$('drop');d.style.setProperty('--c',col);d.classList.remove('go');void d.offsetWidth;d.classList.add('go');tone(200,.25,'sine',.2,.15,80);
-    setTimeout(()=>finishDraw('扭蛋'),reduced?100:900);
+    setTimeout(()=>finishDraw('gacha'),reduced?100:900);
   },reduced?300:1900);
 }
 
 // 统一结束处理
-function finishDraw(tipText){
-  busy=false; $('svg-wheel').className.baseVal='idle'; $('modal-tip').textContent = tipText; $('winner-modal').textContent = winner.name;
-  $('modal').classList.add('show'); $('ok').focus(); confetti();
+function showWinnerName(name){
+  const box=$('winner-modal'), latin=/[A-Za-z]/.test(name);
+  $('lot').classList.toggle('latin', latin); box.replaceChildren();
+  if(latin){ name.trim().split(/\s+/).forEach(w=>{ const sp=document.createElement('span'); sp.textContent=w; box.appendChild(sp); }); }
+  else box.textContent=name;
+}
+function finishDraw(kind){
+  busy=false; $('svg-wheel').className.baseVal='idle';
+  if(kind==='wheel'){
+    $('winner-wheel').textContent=winner.name; $('modal-wheel').classList.add('show'); $('ok-wheel').focus(); confetti();
+  } else if(kind==='gacha'){
+    showGacha();
+  } else { // 只有抽签筒用竖条“签”
+    $('modal-tip').textContent='上上签'; showWinnerName(winner.name);
+    $('modal').classList.add('show'); $('ok').focus(); confetti();
+  }
+}
+function showGacha(){
+  const m=$('modal-gacha'), b=$('big'), col=gachaCol, SD=reduced?0:900, n=winner.name.length;
+  const paper=$('winner-gacha'); paper.textContent=winner.name;
+  paper.style.fontSize = n<=3?'' : n<=5?'1.7rem' : n<=8?'1.35rem' : n<=12?'1.05rem' : '.9rem';
+  b.style.setProperty('--c',col); b.classList.remove('open','shake');
+  m.style.setProperty('--rc','#ffe27a'); m.style.setProperty('--ray','#ffe7a066');
+  m.classList.remove('lit','quake'); m.classList.add('show');
+  setTimeout(()=>{ b.classList.add('shake');
+    const seq=[1,2,3].map(()=>colors[Math.floor(Math.random()*colors.length)]).concat(col); let k=0;
+    const iv=setInterval(()=>{ tone(360+k*25,.07,'square',.035); b.style.setProperty('--c',seq[Math.min(Math.floor(k++*seq.length/Math.max(1,SD/140)),seq.length-1)]); },140);
+    setTimeout(()=>{ clearInterval(iv); b.style.setProperty('--c',col); },SD);
+  }, reduced?0:500);
+  setTimeout(()=>{
+    b.classList.remove('shake'); b.classList.add('open'); m.classList.add('lit');
+    const f=$('flash'); f.classList.remove('go'); void f.offsetWidth; if(!reduced) f.classList.add('go');
+    tone(500,.12,'sine',.15,0,1400); confetti(); setTimeout(()=>$('ok-gacha').focus(),950);
+  }, reduced?50:550+SD);
 }
 function handleWinnerConfirm() {
   if($('remove').checked && winner){ drawn.push(winner); }
   updateList();
-  $('go-wheel').focus(); $('go-jar').focus(); $('go-rain').focus(); $('go-gacha').focus();
+  const g=$('go-'+currentMode); if(g && !g.disabled) g.focus();
 }
 
 $('ok').onclick=()=>{ $('modal').classList.remove('show'); handleWinnerConfirm(); };
+$('ok-wheel').onclick=()=>{ $('modal-wheel').classList.remove('show'); handleWinnerConfirm(); };
+$('ok-gacha').onclick=()=>{ const m=$('modal-gacha'); m.classList.remove('show','lit','quake'); $('big').classList.remove('open','shake'); $('drop').classList.remove('go'); handleWinnerConfirm(); };
 $('ok-rain').onclick=()=>{ stageRain.classList.remove('reveal','shown'); const it = items.find(i => i.s.name === winner.name && i.s.class === winner.class); if(it) { it.el.classList.remove('win'); it.el.style.transformOrigin=''; } rainState = 'idle'; busy = false; handleWinnerConfirm(); };
 
 let armT;
@@ -344,15 +445,15 @@ tabs.forEach(t => {
 });
 
 let muted = false;
-$('modal').onclick=e=>{if(e.target===$('modal')&&$('modal').classList.contains('lit'))$('ok').click()};
+$('modal-gacha').onclick=e=>{if(e.target===$('modal-gacha')&&$('modal-gacha').classList.contains('lit'))$('ok-gacha').click()};
 
 addEventListener('keydown',e=>{
-  const open=$('modal').classList.contains('show');
+  const m=document.querySelector('.modal.show'), open=!!m;
   if(e.code==='Space'&&!open&&!busy&&document.activeElement.tagName!=='SELECT'){
     e.preventDefault();
     if(currentMode==='wheel') spinWheel(); else if(currentMode==='jar') shakeJar(); else if(currentMode==='rain') startRain(); else if(currentMode==='gacha') spinGacha();
   }
-  if(e.key==='Enter'){ if(open){ e.preventDefault(); $('ok').click(); } else if(stageRain.classList.contains('shown')){ e.preventDefault(); $('ok-rain').click(); } }
+  if(e.key==='Enter'){ if(open){ e.preventDefault(); if(m.id==='modal-gacha'&&!m.classList.contains('lit')) return; $({modal:'ok','modal-wheel':'ok-wheel','modal-gacha':'ok-gacha'}[m.id]).click(); } else if(stageRain.classList.contains('shown')){ e.preventDefault(); $('ok-rain').click(); } }
 });
 addEventListener('resize',()=>{ if(currentMode==='rain' && rainState==='idle') buildRain(); });
 
