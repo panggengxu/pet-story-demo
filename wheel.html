@@ -323,7 +323,7 @@ function handleWinnerConfirm() {
 }
 
 $('ok').onclick=()=>{ $('modal').classList.remove('show'); handleWinnerConfirm(); };
-$('ok-rain').onclick=()=>{ stageRain.classList.remove('reveal','shown'); const it = items.find(i => i.s.name === winner.name && i.s.class === winner.class); if(it) { it.el.classList.remove('win'); it.el.style.transformOrigin=''; } rainState = 'idle'; handleWinnerConfirm(); };
+$('ok-rain').onclick=()=>{ stageRain.classList.remove('reveal','shown'); const it = items.find(i => i.s.name === winner.name && i.s.class === winner.class); if(it) { it.el.classList.remove('win'); it.el.style.transformOrigin=''; } rainState = 'idle'; busy = false; handleWinnerConfirm(); };
 
 let armT;
 $('reset').onclick=()=>{ if(busy || rainState!=='idle')return; const b=$('reset'); if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='再点一次确认'; armT=setTimeout(()=>{b.classList.remove('armed'); b.textContent='🔄 重置名单'},3000); return; } clearTimeout(armT); b.classList.remove('armed'); b.textContent='🔄 重置名单'; drawn=[]; updateList(); };
