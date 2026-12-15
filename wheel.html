@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>课堂随机抽取 · Pets Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* ===== 全局变量 ===== */
+:root{--bg1:#fdf3e1;--bg2:#ffe0c2;--ink:#4a2a12;--soft:#8a6a4f;--card:#ffffffcc;--line:#4a2a1222;--red:#d6303f;--gold:#e8a92a;--hub:#e8344e;color-scheme:light;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 30%,var(--bg2),transparent 65%),var(--bg1);background-attachment:fixed;display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px;gap:18px;overflow-x:hidden}
+h1{font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-weight:400;font-size:clamp(2rem,7vw,2.5rem);letter-spacing:.1em;text-shadow:0 3px 0 var(--gold)}
+
+/* ===== 顶部栏 ===== */
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bar>*{font:inherit;font-weight:600;font-size:.95rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none}
+select{appearance:none;padding-right:16px;outline:none}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--red)}
+#reset.armed{background:var(--red);color:#fff;border-color:var(--red)}
+.mode-tabs { display: flex; background: var(--card); border-radius: 999px; padding: 4px; border: 1.5px solid var(--line); flex-wrap: wrap; justify-content: center; gap: 4px;}
+.mode-btn { border: none; background: transparent; padding: 8px 12px; border-radius: 999px; font-weight: bold; color: var(--soft); cursor: pointer; transition: 0.2s; font-size: 0.85rem;}
+.mode-btn.active { background: var(--red); color: #fff; box-shadow: 0 4px 10px rgba(214,48,63,0.3); }
+
+/* ===== 视图容器 ===== */
+.stage-container { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
+.view { display: none; flex-direction: column; align-items: center; width: 100%; }
+.view.active { display: flex; }
+
+/* ===== 视图 1：转盘 ===== */
+.stage-wheel { position: relative; width: min(92vw, 380px); aspect-ratio: 1; }
+.stage-wheel svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 18px 30px #0004); }
+.bulb { fill: #fff6c8; } .on .bulb:nth-child(odd), .idle .bulb:nth-child(odd) { animation: blink .5s infinite alternate; }
+.on .bulb:nth-child(even), .idle .bulb:nth-child(even) { animation: blink .5s .25s infinite alternate; }
+.idle .bulb { animation-duration: 1.4s !important; }
+@keyframes blink { to { fill: #ffb020; opacity: .55; } }
+.name-svg { font-weight: 800; fill: #fff; paint-order: stroke; stroke: #0003; stroke-width: 3px; dominant-baseline: middle; }
+#pointer { transform-origin: 200px 22px; transition: transform .08s; } #pointer.flick { transform: rotate(-14deg); }
+#go-wheel { position: absolute; inset: 0; margin: auto; width: 24%; height: 24%; border-radius: 50%; border: 5px solid #fff; background: radial-gradient(circle at 35% 30%, #ff6b7f, var(--hub) 60%, #b51f36); color: #fff; font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: clamp(1.3rem, 5vw, 1.9rem); cursor: pointer; box-shadow: 0 6px 0 #9c1a2e, 0 10px 20px #0005; transition: transform .1s; }
+#go-wheel:active { transform: translateY(4px); box-shadow: 0 2px 0 #9c1a2e; }
+
+/* ===== 视图 2：抽签筒 ===== */
+.stage-jar { position: relative; width: min(80vw, 260px); height: min(100vw, 340px); margin-top: 20px; }
+.jar { position: absolute; inset: 0; transform-origin: 50% 90%; } .jar.shake { animation: shake .32s ease-in-out infinite; }
+@keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-9deg) translateY(-6px)} 75%{transform:rotate(9deg) translateY(-6px)} }
+.sticks { position: absolute; left: 18%; right: 18%; bottom: 40%; height: 60%; }
+.stick { position: absolute; bottom: 0; left: 50%; width: 12px; height: 100%; margin-left: -6px; border-radius: 6px 6px 2px 2px; background: linear-gradient(90deg, #e8c48a, #f7e2b5 45%, #d9ac66); transform-origin: 50% 100%; box-shadow: 0 1px 2px #0003; transition: transform .7s cubic-bezier(.2,1.4,.4,1), opacity .4s; }
+.stick::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 18%; border-radius: 6px 6px 0 0; background: var(--red); }
+.jar.shake .stick { animation: rattle .16s infinite alternate; } @keyframes rattle { to { translate: 0 -10px; } }
+.stick.out { z-index: 3; animation: none !important; }
+.cup { position: absolute; left: 12%; right: 12%; bottom: 0; height: 52%; border-radius: 10px 10px 26px 26px; background: linear-gradient(90deg, #7a4a1c, #c98a3e 30%, #e3ad5e 50%, #b8772e 75%, #6e4016); box-shadow: inset 0 -14px 20px #0004, 0 18px 28px #0005; display: grid; place-items: center; }
+.cup::before, .cup::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: #5a3410; opacity: .55; } .cup::before { top: 16%; } .cup::after { bottom: 14%; }
+.cup b { font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-weight: 400; font-size: 2.2rem; color: #fff3d6; background: var(--red); width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; border: 3px solid #fff3d6; box-shadow: 0 3px 8px #0004; }
+#go-jar { font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: 1.5rem; padding: 12px 48px; border: 0; border-radius: 999px; color: #fff; background: var(--red); box-shadow: 0 5px 0 #8f1d28; cursor: pointer; letter-spacing: .2em; margin-top: 15px; }
+#go-jar:active { transform: translateY(4px); box-shadow: 0 1px 0 #8f1d28; }
+
+/* ===== 视图 3：名字雨 ===== */
+.stage-rain { position: relative; width: min(100%, 800px); height: min(55vh, 400px); border-radius: 22px; overflow: hidden; background: radial-gradient(ellipse at 50% 120%,#3b2a7a,#141640 60%,#0a0b24); box-shadow: 0 20px 40px #0004,inset 0 0 0 1px #ffffff1a; margin-top: 10px;}
+.dm { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 800; font-size: clamp(15px, 3.6vw, 22px); text-shadow: 0 0 8px currentColor, 0 1px 2px #000; will-change: transform; transition: opacity .4s; color: #fff;}
+.stage-rain.reveal .dm { opacity: .08; }
+.stage-rain.reveal .dm.win { opacity: 1; z-index: 5; transition: transform .9s cubic-bezier(.2,1.3,.4,1),opacity .2s; font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-weight: 400; text-shadow: 0 0 18px currentColor,0 0 4px #fff; }
+.empty-rain { position: absolute; inset: 0; display: grid; place-items: center; color: #a6abd6; padding: 20px; text-align: center; }
+.done-rain { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 10px; color: #fff; z-index: 6; }
+.stage-rain.shown .done-rain { display: flex; animation: up .4s ease-out; } @keyframes up { from { opacity: 0; transform: translate(-50%, 12px); } }
+.done-rain button { font: inherit; font-weight: 700; padding: 10px 40px; border: 0; border-radius: 999px; background: #fff; color: #22285a; cursor: pointer; }
+#go-rain { font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: 1.5rem; padding: 12px 48px; border: 0; border-radius: 999px; color: #fff; background: var(--red); box-shadow: 0 5px 0 #8f1d28; cursor: pointer; letter-spacing: .2em; margin-top: 15px; }
+
+/* ===== 视图 4：扭蛋机 ===== */
+.stage-gacha { position: relative; width: min(78vw, 280px); margin-top: 10px; }
+.dome { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 28%,#ffffffcc,#ffffff22 22%,#cfe9ff33 60%,#9fc6e655); border: 8px solid #ffffffaa; box-shadow: inset 0 -10px 30px #0002,0 0 0 4px #c92a3e; overflow: hidden; z-index: 2; }
+.cap { animation: bob 2.2s ease-in-out infinite alternate var(--d2); position: absolute; width: 19%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(to bottom,var(--c) 50%,#fff 50%); border: 2px solid #0002; box-shadow: inset -3px -4px 6px #0002; transition: transform .3s; }
+.dome.mix .cap { animation: jig .22s infinite alternate var(--d); } @keyframes jig { to { transform: translate(var(--x),var(--y)) rotate(var(--r)); } }
+.base { position: relative; margin: -14% 6% 0; height: 140px; border-radius: 18px 18px 26px 26px; background: linear-gradient(90deg,#b8202f,var(--red) 30%,#ff6a78 50%,var(--red) 70%,#b8202f); box-shadow: 0 18px 28px #0004; z-index: 1; }
+.knob { position: absolute; left: 50%; top: 40px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; background: radial-gradient(circle,#fff 30%,#e9e9ef 70%); box-shadow: 0 3px 6px #0004; border: 0; cursor: pointer; transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.knob::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 12px; margin-top: -6px; border-radius: 6px; background: #c92a3e; }
+.chute { position: absolute; right: 14px; bottom: 16px; width: 50px; height: 36px; border-radius: 12px 12px 6px 6px; background: #3a0d14; box-shadow: inset 0 6px 10px #000a; }
+.drop { position: absolute; right: 20px; bottom: 22px; width: 36px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(to bottom,var(--c) 50%,#fff 50%); border: 2px solid #0002; opacity: 0; z-index: 3; }
+.drop.go { animation: out .8s cubic-bezier(.3,1.5,.5,1) forwards; } @keyframes out{0%{opacity:1;transform:translateY(-30px) scale(.6)}100%{opacity:1;transform:translate(-40px,30px) rotate(-200deg)}}
+#go-gacha { font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: 1.5rem; padding: 12px 48px; border: 0; border-radius: 999px; color: #fff; background: var(--red); box-shadow: 0 5px 0 #8f1d28; cursor: pointer; letter-spacing: .2em; margin-top: 20px; }
+
+/* ===== 底部通用 ===== */
+.hint { color: var(--soft); font-size: .95rem; text-align: center; min-height: 1.4em; }
+.drawn { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 440px; }
+.drawn span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .85rem; }
+
+/* ===== 通用结果弹窗 ===== */
+.modal { position: fixed; inset: 0; background: #1a0c06cc; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px; z-index: 9; backdrop-filter: blur(6px); }
+.modal.show { display: flex; }
+.lot { width: 110px; min-height: min(62vh, 400px); border-radius: 14px 14px 6px 6px; background: linear-gradient(90deg, #e2bb7d, #fbe9c4 45%, #d6a660); box-shadow: 0 20px 40px #0007; display: flex; flex-direction: column; align-items: center; overflow: hidden; animation: rise .8s cubic-bezier(.2,1.3,.4,1); }
+.lot .tip { width: 100%; padding: 14px 0 10px; background: var(--red); color: #fff3d6; font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: 1.4rem; text-align: center; }
+.lot .nm { flex: 1; writing-mode: vertical-rl; font-family: "ZCOOL KuaiLe", system-ui, sans-serif; font-size: clamp(2.4rem, 9vw, 3.4rem); color: #4a2a12; letter-spacing: .15em; padding: 20px 0; display: grid; place-items: center; }
+@keyframes rise { from { transform: translateY(60vh) rotate(-8deg); opacity: 0; } }
+#ok { font: inherit; font-weight: 700; font-size: 1.05rem; padding: 12px 44px; border: 0; border-radius: 999px; background: #fff3d6; color: #4a2a12; cursor: pointer; }
+canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+</style>
+</head>
+<body>
+<h1>课堂随机抽取</h1>
+
+<div class="bar">
+  <a href="teacher.html" style="color:var(--red);font-weight:bold;">⬅ 返回主后台</a>
+  <select id="cls" aria-label="选择范围"><option value="all">🌐 全补习中心</option></select>
+  <label><input type="checkbox" id="remove">抽中后移出</label>
+  <button id="reset">🔄 重置名单</button>
+</div>
+
+<div class="mode-tabs">
+  <button class="mode-btn active" id="tab-wheel">🎡 转盘</button>
+  <button class="mode-btn" id="tab-jar">🎋 抽签筒</button>
+  <button class="mode-btn" id="tab-rain">🌧️ 名字雨</button>
+  <button class="mode-btn" id="tab-gacha">🎰 扭蛋机</button>
+</div>
+
+<div class="stage-container">
+  <!-- 转盘 -->
+  <div class="view active" id="view-wheel">
+    <div class="stage-wheel">
+      <svg viewBox="0 0 400 400" id="svg-wheel" class="idle"><defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset=".5" stop-color="#e09a12"/><stop offset="1" stop-color="#ffd24d"/></linearGradient><radialGradient id="shade"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs><circle cx="200" cy="200" r="196" fill="url(#rim)"/><circle cx="200" cy="200" r="174" fill="#7a3d00" opacity=".35"/><g id="bulbs"></g><g id="rot"><g id="sectors"></g></g><circle cx="200" cy="200" r="170" fill="url(#shade)" pointer-events="none"/><g id="pointer"><path d="M200 58 L184 14 Q200 2 216 14 Z" fill="#e8344e" stroke="#fff" stroke-width="4"/><circle cx="200" cy="18" r="5" fill="#fff"/></g></svg>
+      <button id="go-wheel">开始</button>
+    </div>
+  </div>
+
+  <!-- 抽签 -->
+  <div class="view" id="view-jar">
+    <div class="stage-jar"><div class="jar" id="jar"><div class="sticks" id="sticks"></div><div class="cup"><b>签</b></div></div></div>
+    <button id="go-jar">摇签</button>
+  </div>
+
+  <!-- 名字雨 -->
+  <div class="view" id="view-rain">
+    <div class="stage-rain" id="stage-rain">
+      <div class="done-rain"><div>🎉 就是你啦</div><button id="ok-rain">好的</button></div>
+    </div>
+    <button id="go-rain">开始</button>
+  </div>
+
+  <!-- 扭蛋机 -->
+  <div class="view" id="view-gacha">
+    <div class="stage-gacha">
+      <div class="dome" id="dome"></div>
+      <div class="base"><button class="knob" id="knob"></button><div class="chute"></div><div class="drop" id="drop"></div></div>
+    </div>
+    <button id="go-gacha">扭一下</button>
+  </div>
+</div>
+
+<div class="hint" id="hint">正在加载名单...</div>
+<div class="drawn" id="drawn"></div>
+
+<!-- 结果弹窗 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="lot"><div class="tip" id="modal-tip">被选中啦</div><div class="nm" id="winner-modal"></div></div>
+  <button id="ok">好的</button>
+</div>
+<canvas id="fx"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.1/dist/umd/supabase.js"></script>
+<script src="shared.js"></script>
+<script>
+const me = Auth.guard('teacher');
+if (!me) throw new Error('未登录');
+
+let allData = [], myClasses = [], list = [], drawn = []; 
+let busy = false; 
+let currentMode = 'wheel'; // 'wheel', 'jar', 'rain', 'gacha'
+let winner = null;
+
+const colors=['#ff5d73','#ffa630','#ffd23f','#3bceac','#2fa7ff','#7b6cff','#ff6fb5','#00b894'];
+const rainColors=['#ff6b8b','#ffb547','#ffe066','#5ef0c0','#5cc8ff','#a98bff','#ff8ad8','#ffffff'];
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const key=s=>s.name+'|'+s.class;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let audio, rot=0, lastIdx=-1, els=[];
+let items=[], rainState='idle', mult=1, W=0, H=0, lanes=8, laneH=40, lastTime=performance.now();
+let turns=0;
+
+for(let i=0;i<24;i++){const a=i*15*Math.PI/180,c=document.createElementNS(NS,'circle');c.setAttribute('cx',200+185*Math.sin(a));c.setAttribute('cy',200-185*Math.cos(a));c.setAttribute('r',5);c.setAttribute('class','bulb');$('bulbs').appendChild(c);}
+
+function updateList() {
+  const cls = $('cls').value;
+  list = allData.filter(s => {
+    if (cls === 'all' && (s.class === 'test班' || s.class === '老师团')) return false;
+    if (cls !== 'all' && s.class !== cls) return false;
+    if (drawn.some(d => key(d) === key(s))) return false;
+    return true;
+  });
+  const n = list.length;
+  $('hint').textContent = n ? `目前池子里有 ${n} 位同学，选择你喜欢的模式开始抽吧！` : '这个范围的同学都抽完了，点「重置名单」重新开始';
+  $('go-wheel').disabled = $('go-jar').disabled = $('go-rain').disabled = $('go-gacha').disabled = (n === 0);
+  $('drawn').innerHTML = drawn.map(d=>`<span>✓ ${d.name}</span>`).join('');
+  drawWheel(); drawJar(); buildRain(); buildGacha();
+}
+
+// 转盘
+const pt=(r,deg)=>{const a=deg*Math.PI/180;return[200+r*Math.sin(a),200-r*Math.cos(a)]};
+function drawWheel(){
+  const g=$('sectors'); g.innerHTML='';
+  const n=list.length; if(!n){ g.innerHTML='<circle cx="200" cy="200" r="170" fill="#c9cde0"/>'; return; }
+  const span=360/n, fs=n>16?11:n>10?13:n>5?16:19;
+  list.forEach((s,i)=>{
+    let col=colors[i%colors.length]; if(n%colors.length===1 && i===n-1) col=colors[3];
+    const el=document.createElementNS(NS, n===1?'circle':'path');
+    if(n===1){el.setAttribute('cx',200);el.setAttribute('cy',200);el.setAttribute('r',170);}
+    else{const[a,b]=pt(170,i*span),[c,d]=pt(170,(i+1)*span);el.setAttribute('d',`M200 200L${a} ${b}A170 170 0 ${span>180?1:0} 1 ${c} ${d}Z`);}
+    el.setAttribute('fill',col);el.setAttribute('stroke','#fff');el.setAttribute('stroke-width',2);g.appendChild(el);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('class','name-svg');t.setAttribute('x',355);t.setAttribute('y',200);t.setAttribute('text-anchor','end');
+    t.setAttribute('font-size',fs);t.setAttribute('transform',`rotate(${i*span+span/2-90} 200 200)`);t.textContent=s.name.length>6?s.name.slice(0,6)+'…':s.name;g.appendChild(t);
+  });
+}
+
+// 抽签
+function drawJar() {
+  const box=$('sticks'); box.innerHTML=''; els=[];
+  const n=Math.min(list.length, 24);
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div'); s.className='stick';
+    const t=n>1?i/(n-1)-.5:0, ang=t*34+(Math.random()-.5)*4, h=78+Math.random()*22;
+    s.dataset.r=ang; s.style.height=h+'%'; s.style.transform=`rotate(${ang}deg)`; box.appendChild(s); els.push(s);
+  }
+}
+
+// 名字雨
+const stageRain = $('stage-rain');
+function measureRain(){ W = stageRain.clientWidth; H = stageRain.clientHeight; laneH = Math.max(30, parseFloat(getComputedStyle(document.body).fontSize)*2.1); lanes = Math.max(4, Math.floor((H-20)/laneH)); }
+function tail(l,self){ let m=-1e9; items.forEach(it=>{ if(it!==self && it.lane===l && Number.isFinite(it.x)) m=Math.max(m,it.x+it.w); }); return m; }
+function placeRain(it,first){ it.lane = Math.floor(Math.random()*lanes); it.x = Math.max(first ? Math.random()*W : W, tail(it.lane,it)+30+Math.random()*60); it.y = 10 + it.lane*laneH; }
+function buildRain(){
+  stageRain.querySelectorAll('.dm,.empty-rain').forEach(e=>e.remove());
+  items=[]; measureRain(); rainState = 'idle'; stageRain.classList.remove('reveal','shown');
+  if(!list.length){ stageRain.insertAdjacentHTML('beforeend','<div class="empty-rain">这个范围的同学都抽完了<br>点「重置名单」重新开始</div>'); return; }
+  list.forEach((s,i)=>{ const el=document.createElement('div'); el.className='dm'; el.textContent=s.name; el.style.color=rainColors[i%rainColors.length]; stageRain.appendChild(el); const it={s, el, x:NaN, y:0, w: el.offsetWidth||60, sp: .7+Math.random()*.7}; items.push(it); });
+  items.forEach(it=>placeRain(it,true));
+}
+function rainFrame(now){
+  const dt = Math.min(50, now-lastTime)/16.7; lastTime = now;
+  if (currentMode === 'rain' && rainState !== 'reveal') {
+    items.forEach(it=>{ it.x -= it.sp * mult * 1.4 * dt; if (it.x < -it.w-10) placeRain(it,false); it.el.style.transform = `translate(${it.x}px, ${it.y}px)`; });
+  }
+  requestAnimationFrame(rainFrame);
+}
+requestAnimationFrame(rainFrame);
+
+// 扭蛋机
+function buildGacha() {
+  const dome = $('dome'); dome.innerHTML = '';
+  const n = Math.min(list.length, 26); const pts = [];
+  for (let i=0, tries=0; pts.length<n && tries<3000; tries++) {
+    const x=8+Math.random()*73, y=28+Math.random()*53;
+    if (Math.hypot(x+9.5-50, y+9.5-50) > 38) continue;
+    if (pts.some(p=>Math.hypot(p.x-x, p.y-y) < (tries>1500?13:17))) continue;
+    pts.push({x,y});
+  }
+  pts.sort((a,b)=>a.y-b.y).forEach((p,i)=>{
+    const c=document.createElement('div'); c.className='cap';
+    c.style.cssText=`left:${p.x}%;top:${p.y}%;--c:${colors[i%colors.length]};--d:${-Math.random()*.3}s;--d2:${-Math.random()*2.2}s;--x:${(Math.random()-.5)*16}px;--y:${-Math.random()*22}px;--r:${(Math.random()-.5)*120}deg;transform:rotate(${Math.random()*360}deg)`;
+    dome.appendChild(c);
+  });
+}
+
+// 音效与特效
+function tone(f,d=.08,type='triangle',vol=.08,when=0,slide){if(muted)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const t=audio.currentTime+when,o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function playTick(){ tone(1400,.04,'square',.06); const p=$('pointer'); p.classList.add('flick'); setTimeout(()=>p.classList.remove('flick'),70); }
+function playRattle(){ tone(500+Math.random()*500,.06,'triangle',.08); }
+function clack(){ tone(300+Math.random()*400,.08,'triangle',.08); }
+function confetti(){
+  if(reduced)return; const cv=$('fx'),x=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const cs=['#d6303f','#e8a92a','#ffd23f','#ff7a59','#fff3d6','#3bceac','#2fa7ff'];
+  const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:Math.random()*8+4,r:Math.random()*6,c:cs[Math.floor(Math.random()*cs.length)]}));
+  const t0=performance.now();
+  (function f(now){ x.clearRect(0,0,cv.width,cv.height); ps.forEach(p=>{p.vy+=.4;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}); if(now-t0<3000)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height) })(t0);
+}
+
+// 抽选逻辑
+function spinWheel(){
+  if(busy||!list.length)return; busy=true; $('go-wheel').disabled=true; $('svg-wheel').className.baseVal='on';
+  winner=list[Math.floor(Math.random()*list.length)];
+  const n=list.length, span=360/n, idx=list.indexOf(winner);
+  const c=idx*span+span/2+(Math.random()-.5)*span*.7;
+  const start=rot, end=start+360*(reduced?2:7)+((360-c-start%360)%360+360)%360;
+  const dur=reduced?1500:4800, t0=performance.now();
+  (function f(now){ const t=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-t,4), r=start+(end-start)*e; rot=r; $('rot').setAttribute('transform',`rotate(${r} 200 200)`); const under=Math.floor(((360-r%360)%360)/span); if(under!==lastIdx){lastIdx=under; playTick();} if(t<1)requestAnimationFrame(f); else finishDraw('转盘'); })(t0);
+}
+function shakeJar(){
+  if(busy||!list.length)return; busy=true; $('go-jar').disabled=true; winner=list[Math.floor(Math.random()*list.length)];
+  const jar=$('jar'); jar.classList.add('shake'); const iv=setInterval(playRattle, 90);
+  setTimeout(()=>{ clearInterval(iv); jar.classList.remove('shake'); const s=els[Math.floor(Math.random()*els.length)]; if(s){ s.classList.add('out'); s.style.transform=`rotate(${s.dataset.r/3}deg) translateY(-70%)`; } setTimeout(()=>finishDraw('上上签'), reduced?200:750); }, reduced?400:1800);
+}
+function startRain(){
+  if(busy||rainState!=='idle' || !list.length) return; rainState='spin'; busy=true; $('go-rain').disabled=true; winner = items[Math.floor(Math.random()*items.length)].s;
+  const t0 = performance.now(), dur = reduced ? 600 : 3200;
+  (function ramp(now){ const t = (now-t0)/dur; mult = reduced ? 1 : (t<.2 ? 1+t/.2*11 : t<.55 ? 12 : 12*Math.max(0,1-(t-.55)/.45)**2+.05); if(t<1) requestAnimationFrame(ramp); else revealRain(); })(t0);
+}
+function revealRain(){
+  rainState='reveal'; mult=1; const it = items.find(i => i.s.name === winner.name && i.s.class === winner.class);
+  if(it){ if(it.x > W-it.w || it.x < 0){ it.x = Math.min(Math.max(it.x,0), W-it.w); it.el.style.transform=`translate(${it.x}px, ${it.y}px)`; } it.el.classList.add('win'); stageRain.classList.add('reveal'); requestAnimationFrame(()=>{ const sc = Math.min(3.4, W*.8/it.w), h = it.el.offsetHeight; it.el.style.transformOrigin='0 0'; it.el.style.transform=`translate(${W/2-it.w*sc/2}px, ${H*.42-h*sc/2}px) scale(${sc})`; }); setTimeout(()=>{ stageRain.classList.add('shown'); confetti(); }, reduced?100:900); }
+}
+function spinGacha(){
+  if(busy||!list.length)return; busy=true; $('go-gacha').disabled=$('knob').disabled=true;
+  winner=list[Math.floor(Math.random()*list.length)];
+  const col=colors[Math.floor(Math.random()*colors.length)];
+  turns+=360; $('knob').style.transform=`rotate(${turns}deg)`; $('dome').classList.add('mix'); const iv=setInterval(clack,110);
+  setTimeout(()=>{turns+=360;$('knob').style.transform=`rotate(${turns}deg)`},900);
+  setTimeout(()=>{
+    clearInterval(iv);$('dome').classList.remove('mix');
+    const d=$('drop');d.style.setProperty('--c',col);d.classList.remove('go');void d.offsetWidth;d.classList.add('go');tone(200,.25,'sine',.2,.15,80);
+    setTimeout(()=>finishDraw('扭蛋'),reduced?100:900);
+  },reduced?300:1900);
+}
+
+// 统一结束处理
+function finishDraw(tipText){
+  busy=false; $('svg-wheel').className.baseVal='idle'; $('modal-tip').textContent = tipText; $('winner-modal').textContent = winner.name;
+  $('modal').classList.add('show'); $('ok').focus(); confetti();
+}
+function handleWinnerConfirm() {
+  if($('remove').checked && winner){ drawn.push(winner); }
+  updateList();
+  $('go-wheel').focus(); $('go-jar').focus(); $('go-rain').focus(); $('go-gacha').focus();
+}
+
+$('ok').onclick=()=>{ $('modal').classList.remove('show'); handleWinnerConfirm(); };
+$('ok-rain').onclick=()=>{ stageRain.classList.remove('reveal','shown'); const it = items.find(i => i.s.name === winner.name && i.s.class === winner.class); if(it) { it.el.classList.remove('win'); it.el.style.transformOrigin=''; } rainState = 'idle'; handleWinnerConfirm(); };
+
+let armT;
+$('reset').onclick=()=>{ if(busy || rainState!=='idle')return; const b=$('reset'); if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='再点一次确认'; armT=setTimeout(()=>{b.classList.remove('armed'); b.textContent='🔄 重置名单'},3000); return; } clearTimeout(armT); b.classList.remove('armed'); b.textContent='🔄 重置名单'; drawn=[]; updateList(); };
+
+$('cls').onchange=()=>{if(!busy && rainState==='idle'){ rot=0; $('rot').setAttribute('transform',`rotate(0 200 200)`); updateList(); }};
+$('go-wheel').onclick=spinWheel; $('go-jar').onclick=shakeJar; $('go-rain').onclick=startRain; $('go-gacha').onclick=spinGacha; $('knob').onclick=spinGacha;
+
+const tabs = ['wheel', 'jar', 'rain', 'gacha'];
+tabs.forEach(t => {
+  $('tab-' + t).onclick = () => {
+    if(busy || rainState !== 'idle') return;
+    currentMode = t;
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active')); $('tab-' + t).classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); $('view-' + t).classList.add('active');
+    if (t === 'rain') buildRain();
+    if (t === 'gacha') buildGacha();
+  };
+});
+
+let muted = false;
+$('modal').onclick=e=>{if(e.target===$('modal')&&$('modal').classList.contains('lit'))$('ok').click()};
+
+addEventListener('keydown',e=>{
+  const open=$('modal').classList.contains('show');
+  if(e.code==='Space'&&!open&&!busy&&document.activeElement.tagName!=='SELECT'){
+    e.preventDefault();
+    if(currentMode==='wheel') spinWheel(); else if(currentMode==='jar') shakeJar(); else if(currentMode==='rain') startRain(); else if(currentMode==='gacha') spinGacha();
+  }
+  if(e.key==='Enter'){ if(open){ e.preventDefault(); $('ok').click(); } else if(stageRain.classList.contains('shown')){ e.preventDefault(); $('ok-rain').click(); } }
+});
+addEventListener('resize',()=>{ if(currentMode==='rain' && rainState==='idle') buildRain(); });
+
+Auth.ready.then(() => {
+  const users = Auth.users(); const classes = Auth.classes();
+  allData = users.filter(u => u.role === 'student').map(u => ({ name: u.name, class: classes.find(c => c.id === u.classId)?.name || '未分班' }));
+  const myUser = Auth.users().find(u => u.id === me.id) || me;
+  myClasses = myUser.admin ? classes : classes.filter(c => (myUser.classIds || []).includes(c.id));
+  const clsSelect = $('cls'); clsSelect.replaceChildren(new Option('🌐 全补习中心', 'all')); myClasses.forEach(c => clsSelect.append(new Option(c.name, c.name)));
+  updateList();
+});
+</script>
+</body>
+</html>

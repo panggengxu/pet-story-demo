@@ -221,6 +221,88 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   font-size: 1.4rem;
 }
 
+/* 👇 Minecraft 3D 抓宠舞台 CSS 👇 */
+.mc-stage { position: relative; width: 100%; max-width: 460px; height: 320px; border-radius: 4px; border: 4px solid #2b2b2b; overflow: hidden; background: linear-gradient(#6fb6ff,#a9d8ff 46%); box-shadow: 6px 6px 0 #0004; margin: 0 auto 15px; }
+.mc-stage.shake { animation: quake .5s; }
+.mc-stage .rays { position: absolute; left: 50%; top: 47%; width: 900px; height: 900px; margin: -450px; background: repeating-conic-gradient(var(--ray,#fff5) 0 7deg,transparent 7deg 18deg); -webkit-mask: radial-gradient(circle,#000,transparent 30%); mask: radial-gradient(circle,#000,transparent 30%); opacity: 0; transition: opacity .6s; animation: spin 14s linear infinite; pointer-events: none; z-index: 1; }
+.mc-stage.leg .rays { background: repeating-conic-gradient(#ff5d7388 0 6deg,transparent 6deg 12deg,#ffd23f88 12deg 18deg,transparent 18deg 24deg,#2fa7ff88 24deg 30deg,transparent 30deg 36deg); animation-duration: 5s; }
+.mc-stage.caught .rays { opacity: 1; }
+@keyframes spin{to{transform:rotate(1turn)}}
+
+/* 草丛和宠物 */
+.mc-bush { position: absolute; bottom: 12%; width: 80px; height: 50px; border-radius: 50% 50% 18% 18%/75% 75% 20% 20%; background: radial-gradient(circle at 30% 40%,#7fcf5d 0 22%,transparent 23%),radial-gradient(circle at 70% 35%,#6fc04f 0 24%,transparent 25%),#3f8a37; box-shadow: inset 0 -10px 12px #0003; transform-origin: 50% 100%; z-index: 2; display: none; }
+.mc-bush.rus { display: block; animation: rus .12s infinite alternate; }
+@keyframes rus{from{transform:rotate(-4deg) scaleY(1.03)}to{transform:rotate(4deg) scaleY(.97)}}
+
+/* 感叹号 */
+.mc-bang { position: absolute; bottom: 40%; font: 900 40px system-ui; color: #ff4b4b; text-shadow: 0 3px 0 #fff,0 0 6px #fff; opacity: 0; transform: scale(0); transition: transform .3s cubic-bezier(.2,1.8,.4,1),opacity .2s; z-index: 7; display: none; }
+.mc-bang.on { display: block; opacity: 1; transform: scale(1); }
+
+/* 宠物本体与网 */
+.mc-pet { position: absolute; left: 50%; top: 80%; transform: translate(-50%,-50%) scale(.3); width: 100px; height: 100px; object-fit: contain; opacity: 0; z-index: 5; transition: left .6s cubic-bezier(.3,1.5,.5,1),top .6s cubic-bezier(.3,1.7,.5,1),transform .6s,opacity .2s; pointer-events: none; }
+.mc-pet.out { opacity: 1; left: 50%!important; top: 45%!important; transform: translate(-50%,-50%) scale(1); }
+.mc-pet.sil { filter: brightness(0) drop-shadow(0 0 10px var(--c, #2e7d32)) drop-shadow(0 0 4px var(--c, #2e7d32)); }
+.mc-stage.catching .mc-pet { animation: strug .4s ease-in-out infinite; }
+@keyframes strug{25%{transform:translate(-50%,-50%) translateX(-10px) rotate(-10deg)}75%{transform:translate(-50%,-50%) translateX(10px) rotate(10deg)}}
+.mc-stage.caught .mc-pet { animation: hop 1s ease-in-out infinite alternate; filter: none; }
+@keyframes hop{to{transform:translate(-50%,-50%) translateY(-14px) scale(1.04,.98)}}
+
+.mc-net { position: absolute; left: 50%; top: 45%; width: 150px; height: 150px; margin: -75px; border-radius: 0; border: 6px dashed var(--c, #2e7d32); background: radial-gradient(circle,transparent 58%,#ffffff55); box-shadow: 0 0 22px var(--c, #2e7d32),inset 0 0 22px var(--c, #2e7d32); opacity: 0; transform: scale(2.4); transition: transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s; pointer-events: none; z-index: 6; }
+.mc-stage.catching .mc-net { opacity: 1; transform: scale(1); animation: spin 2.5s linear infinite; }
+.mc-stage.caught .mc-net { opacity: 0; transform: scale(1.8); }
+
+.mc-title { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-family: "ZCOOL KuaiLe",system-ui,sans-serif; font-size: clamp(1.2rem,5vw,1.8rem); color: #fff; text-shadow: 3px 3px 0 #000; opacity: 0; transform: scale(.4); transition: .5s cubic-bezier(.2,1.6,.4,1) .3s; z-index: 7; }
+.mc-stage.caught .mc-title { opacity: 1; transform: none; }
+
+.mc-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9999; }
+.mc-flash.go { animation: fl .7s ease-out; }
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+@keyframes quake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+  
+.mc-bush { display: block; margin-left: -40px; }
+.mc-bang { display: block; margin-left: -6px; }
+/* 👇 扭蛋机专属 CSS 👇 */
+.machine { position: relative; width: min(78vw, 280px); margin: 10px auto; }
+.dome { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 28%,#ffffffcc,#ffffff22 22%,#cfe9ff33 60%,#9fc6e655); border: 8px solid #ffffffaa; box-shadow: inset 0 -10px 30px #0002,0 0 0 4px #c92a3e; overflow: hidden; z-index: 2; }
+.cap { animation: bob 2.2s ease-in-out infinite alternate var(--d2); position: absolute; width: 19%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(to bottom,var(--c) 50%,#fff 50%); border: 2px solid #0002; box-shadow: inset -3px -4px 6px #0002; transition: transform .3s; }
+.dome.mix .cap { animation: jig .22s infinite alternate var(--d); }
+@keyframes jig { to { transform: translate(var(--x),var(--y)) rotate(var(--r)); } }
+@keyframes bob { to { translate: 0 -5px; } }
+.base { position: relative; margin: -14% 6% 0; height: 120px; border-radius: 18px 18px 26px 26px; background: linear-gradient(90deg,#b8202f,#ef3b4f 30%,#ff6a78 50%,#ef3b4f 70%,#b8202f); box-shadow: 0 18px 28px #0004; z-index: 1; }
+.knob { position: absolute; left: 50%; top: 35px; width: 50px; height: 50px; margin-left: -25px; border-radius: 50%; background: radial-gradient(circle,#fff 30%,#e9e9ef 70%); box-shadow: 0 3px 6px #0004; border: 0; cursor: pointer; transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.knob::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 12px; margin-top: -6px; border-radius: 6px; background: #c92a3e; }
+.chute { position: absolute; right: 14px; bottom: 16px; width: 44px; height: 30px; border-radius: 12px 12px 6px 6px; background: #3a0d14; box-shadow: inset 0 6px 10px #000a; }
+.drop { position: absolute; right: 18px; bottom: 20px; width: 34px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(to bottom,var(--c) 50%,#fff 50%); border: 2px solid #0002; opacity: 0; z-index: 3; }
+.drop.go { animation: out .8s cubic-bezier(.3,1.5,.5,1) forwards; } 
+@keyframes out{0%{opacity:1;transform:translateY(-30px) scale(.6)}100%{opacity:1;transform:translate(-40px,30px) rotate(-200deg)}}
+
+/* 👇 开大扭蛋的专属特效 👇 */
+.prize-modal { position: fixed; inset: 0; background: #1d0b18cc; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; z-index: 9999; backdrop-filter: blur(6px); }
+.prize-modal.show { display: flex; }
+.big { position: relative; width: min(70vw, 260px); aspect-ratio: 1; animation: pop .5s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pop{from{transform:scale(.2) rotate(-90deg)}}
+.big.shake{animation:wob .75s ease-in-out infinite;filter:drop-shadow(0 0 22px var(--c))}
+.big.open{animation:float 1.8s ease-in-out .9s infinite alternate}
+@keyframes float{to{transform:translateY(-10px)}}
+@keyframes wob{0%,100%{transform:rotate(0)}15%{transform:rotate(-8deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-12deg) scale(1.05)}60%{transform:rotate(12deg) scale(1.05)}75%{transform:rotate(-16deg) scale(1.1)}90%{transform:rotate(16deg) scale(1.12)}}
+.prize-modal .rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(var(--ray,#ffe7a055) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 32%);mask:radial-gradient(circle,#000 0,transparent 32%);opacity:0;transition:opacity .6s;animation:spin 16s linear infinite;pointer-events:none}
+.prize-modal.lit .rays{opacity:1}
+@keyframes spin{to{transform:rotate(1turn)}}
+.prize-modal .title{position:relative;z-index:6;color:var(--rc,#ffe27a);font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:clamp(1.8rem,7vw,2.4rem);text-shadow:0 0 14px var(--rc,#ffb300),0 2px 0 #0006;opacity:0;transform:scale(.4);transition:.5s cubic-bezier(.2,1.6,.4,1) .35s}
+.prize-modal.lit .title{opacity:1;transform:none}
+.prize-modal.lit #prize-ok{opacity:1;visibility:visible;transform:none;transition:opacity .4s .9s,transform .4s .9s,visibility 0s .9s}
+.prize-modal .half{position:absolute;left:0;right:0;height:50%;pointer-events:none;border:4px solid #0002;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.prize-modal .half.t{top:0;border-radius:999px 999px 0 0;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--c);border-bottom:0}
+.prize-modal .half.b{bottom:0;border-radius:0 0 999px 999px;background:#fff;border-top:0}
+.prize-modal.open .half.t{transform:translate(-55%,-25%) rotate(-55deg)}
+.prize-modal.open .half.b{transform:translate(55%,25%) rotate(45deg)}
+.prize-modal .paper{position:absolute;inset:22%;display:grid;place-items:center;background:#fffbea;border-radius:10px;box-shadow:0 6px 18px #0003;font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:clamp(1.2rem,6vw,2rem);color:#3b1d3a;text-align:center;word-break:break-all;padding:6px;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.6,.4,1) .25s}
+.prize-modal.open .paper{transform:scale(1.25)}
+.prize-modal .paper .em{display:block;font-size:1.4em}
+#prize-ok{position:relative;z-index:5;margin-top:20px;opacity:0;visibility:hidden;transform:translateY(12px);font:inherit;font-weight:700;font-size:1.05rem;padding:12px 44px;border:0;border-radius:999px;background:#fff;color:#3b1d3a;cursor:pointer}
+
+/* 抓到后放大宠物图 */
+.mc-stage.caught .mc-pet { width: 92%; height: 180px; }
 </style>
 </head>
 <body>
@@ -353,10 +435,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
             <div style="position: absolute; bottom: 18px; right: 8px; width: 10px; height: 10px; background: #6A4522;"></div>
           </div>
           <div style="font-weight:bold; font-size:1.2rem; color:#2e7d32; margin-bottom:8px">Minecraft 主题盲盒</div>
-          <div class="hint" style="margin-bottom:24px">每次消耗 <b>150</b>🪙，抽中稀有的方块宠物</div>
+          <div class="hint" style="margin-bottom:24px">每次消耗 <b>150</b>🪙，体验 3D 野外抓宠</div>
           <div style="width:100%; max-width:240px; display:flex; gap:8px;">
             <button class="btn-action btn-block" style="background:#fff; border:1px solid #2e7d32; color:#2e7d32; flex:1" data-action="previewTheme" data-theme="minecraft">预览奖池 👀</button>
-            <button class="btn-action btn-block" style="background:#2e7d32; color:#fff; box-shadow:0 4px 10px rgba(46,125,50,0.3); flex:1" data-action="adoptTheme" data-theme="minecraft" data-cost="150">开启盲盒</button>
+            <button class="btn-action btn-block" style="background:#2e7d32; color:#fff; box-shadow:0 4px 10px rgba(46,125,50,0.3); flex:1" id="btn-mc-gacha" data-action="startMinecraftCatch">开启盲盒</button>
           </div>
           <div class="hint" style="margin-top:16px; font-size:.75rem; color:#2e7d32; background:#dcedc8; padding:4px 12px; border-radius:20px">
             💎 包含苦力怕、末影人等专属宠物
@@ -380,7 +462,16 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
           <div class="hint" style="margin-bottom:24px">每次消耗 <b>40</b>🪙，抽中实物找老师领</div>
           
           <div style="width:100%; max-width:240px;">
-            <button class="btn-action btn-gold btn-block" style="margin-bottom:10px; padding:12px; font-size:1rem; box-shadow:0 4px 10px rgba(255,184,0,0.3);" data-action="gachaStationery">立即抽盲盒</button>
+            <!-- 👇 替换成扭蛋机 👇 -->
+<div class="machine" style="margin-bottom: 20px; display:flex; flex-direction:column; align-items:center;">
+  <div class="dome" id="st-dome" style="width: 200px;"></div>
+  <div class="base" style="width: 220px; height: 100px; margin-top: -20px;">
+    <button class="knob" id="st-knob" style="width: 50px; height: 50px; top: 25px;"></button>
+    <div class="chute"></div>
+    <div class="drop" id="st-drop"></div>
+  </div>
+  <button class="btn-action btn-gold" id="st-gacha-btn" data-action="gachaStationery" style="margin-top: 15px; width: 200px; padding:12px; font-size:1rem; box-shadow:0 4px 10px rgba(255,184,0,0.3);">扭一下！(40🪙)</button>
+</div>
             <button class="btn-action btn-block" style="background:#fff; border:1px solid var(--border); color:var(--text)" data-action="previewStationery">👀 预览奖池概率</button>
           </div>
           
@@ -564,6 +655,117 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   </div>
 </div>
 
+<!-- 破蛋动画 -->
+<div id="hatch-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="孵化宠物">
+  <iframe id="hatch-frame" title="孵化宠物" style="width:min(94vw,400px);height:min(92vh,570px);border:0;border-radius:24px;background:#fff"></iframe>
+</div>
+<script type="text/html" id="hatch-tpl"><!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>破蛋动画预览</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8f7ff;font-family:system-ui,"PingFang SC",sans-serif;color:#2b2370}
+main{width:min(92vw,380px);text-align:center}
+#st{position:relative;height:360px;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 55%,#6a4cff,#1d1250 75%);--c:#fff}
+#rays{position:absolute;inset:-60%;background:repeating-conic-gradient(var(--c) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(#000,transparent 45%);mask:radial-gradient(#000,transparent 45%);opacity:0;animation:spin 12s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+svg{position:absolute;left:50%;top:55%;width:170px;height:210px;margin:-105px -85px;overflow:visible}
+.half{transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s;transform-origin:85px 105px}
+.crack{fill:none;stroke:#5b3b1a;stroke-width:4;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset .5s}
+.s1 svg{animation:wob .8s infinite}.s2 svg{animation:wob .4s infinite}.s3 svg{animation:wob .18s infinite}
+@keyframes wob{25%{rotate:-9deg}75%{rotate:9deg}}
+.s2 .crack{stroke-dashoffset:190}.s3 .crack{stroke-dashoffset:0}
+.open .top{transform:translate(-60px,-170px) rotate(-50deg);opacity:0}.open .bot{transform:translateY(120px) rotate(12deg);opacity:0}.open .crack{opacity:0}
+.open #rays{opacity:.55}
+#pet{position:absolute;left:50%;top:55%;translate:-50% -50%;font-size:110px;scale:0;transition:scale .6s cubic-bezier(.2,1.8,.4,1) .15s;filter:drop-shadow(0 0 18px var(--c))}
+.open #pet{scale:1}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.open #flash{animation:fl .7s}@keyframes fl{from{opacity:1}}
+#name{min-height:3.2em;margin:14px 0;font-size:1.3rem;font-weight:800}
+button{font:700 1.05rem system-ui;padding:13px 36px;border:0;border-radius:14px;background:#4318ff;color:#fff}button:disabled{opacity:.4}
+
+#st{height:420px}
+#glow{position:absolute;left:50%;top:55%;width:260px;height:260px;margin:-130px;border-radius:50%;background:radial-gradient(var(--c),transparent 68%);opacity:.3;transition:.6s}
+.s1 #glow{opacity:.5;animation:beat .8s infinite}.s2 #glow{opacity:.75;animation:beat .4s infinite}.s3 #glow{opacity:1;animation:beat .15s infinite}
+@keyframes beat{50%{scale:1.35}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.ring{position:absolute;left:50%;top:55%;width:60px;height:60px;margin:-30px;border:6px solid var(--c);border-radius:50%;opacity:0;pointer-events:none}
+.open .ring{animation:ring .9s ease-out}.open .ring.b{animation-delay:.18s;border-color:#fff}
+@keyframes ring{from{opacity:1;scale:.5}to{opacity:0;scale:9}}
+#st.open{animation:quake .5s}@keyframes quake{20%{translate:-10px 6px}40%{translate:9px -7px}60%{translate:-6px 3px}80%{translate:4px -2px}}
+.open #rays{opacity:.7;animation-duration:6s}
+.open #pet{animation:hop .7s .8s ease-in-out infinite alternate}@keyframes hop{to{translate:-50% -62%;rotate:5deg}}
+#banner{position:absolute;top:22px;width:100%;font-size:1.7rem;font-weight:900;color:#fff;text-shadow:0 0 14px var(--c),0 3px 0 #0008;scale:0;transition:scale .5s .3s cubic-bezier(.2,1.9,.4,1);z-index:4}
+.open #banner{scale:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#st{background:radial-gradient(ellipse at 50% 30%,#6b4a2c,#170f0a 75%)}
+svg.egg{filter:drop-shadow(0 8px 6px #0009)}
+.egg .half{filter:none}
+#nest{position:absolute;left:0;top:0;width:100%;height:100%;margin:0}
+.s1 svg.egg,.s2 svg.egg,.s3 svg.egg{transform-origin:50% 98%}
+.s1 svg.egg{animation:rock 1.2s ease-in-out infinite}.s2 svg.egg{animation:rock .75s ease-in-out infinite}.s3 svg.egg{animation:rock .32s linear infinite}
+@keyframes rock{0%,55%,100%{rotate:0deg}8%{rotate:-11deg}18%{rotate:8deg}28%{rotate:-5deg}38%{rotate:3deg}46%{rotate:-1deg}}
+.crack{stroke:#3a2410;stroke-width:1.8;filter:drop-shadow(0 0 3px #ffd98a)}
+.s3 .crack{stroke:#fff3c4;stroke-width:2.6}
+#st .ring{border-width:2px}
+#pet img{width:150px;height:150px;object-fit:cover;border-radius:50%;display:block}
+body{min-height:0;background:#fff;border-radius:24px;padding:10px 0}#st{height:min(420px,calc(100vh - 160px))}#name{margin:8px 0}
+</style></head><body><main>
+<div id="st"><div id="rays"></div><div id="glow"></div><div class="ring"></div><div class="ring b"></div><div id="banner"></div><canvas id="fx"></canvas><div id="pet"></div>
+<svg id="nest" viewBox="0 0 380 420" preserveAspectRatio="xMidYMax slice"></svg><svg class="egg" viewBox="0 0 170 210" aria-label="宠物蛋">
+<defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#fff8ea"/><stop offset=".55" stop-color="#e3c49a"/><stop offset="1" stop-color="#8a6440"/></radialGradient><filter id="tx" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" result="n"/><feDiffuseLighting in="n" surfaceScale="1.1" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1=".75" k2=".4" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter></defs>
+<g class="half bot"><g filter="url(#tx)"><path fill="url(#g)" d="M6 120L32 100L55 125L82 98L108 126L137 102L164 120C162 175 128 207 85 207S8 175 6 120Z"/></g></g>
+<g class="half top"><g filter="url(#tx)"><path fill="url(#g)" d="M6 120C8 60 45 4 85 4S162 60 164 120L137 102L108 126L82 98L55 125L32 100Z"/><ellipse cx="76" cy="92" rx="1.5" ry="2.3" fill="#7a5230" opacity=".55"/><ellipse cx="44" cy="84" rx="2.6" ry="1.7" fill="#7a5230" opacity=".55"/><ellipse cx="42" cy="90" rx="2.5" ry="1.1" fill="#7a5230" opacity=".55"/><ellipse cx="90" cy="58" rx="1.2" ry="1.2" fill="#7a5230" opacity=".55"/><ellipse cx="89" cy="35" rx="3.5" ry="1.2" fill="#7a5230" opacity=".55"/><ellipse cx="63" cy="72" rx="2.9" ry="2.9" fill="#7a5230" opacity=".55"/><ellipse cx="108" cy="69" rx="2.2" ry="3.0" fill="#7a5230" opacity=".55"/><ellipse cx="40" cy="67" rx="3.6" ry="1.6" fill="#7a5230" opacity=".55"/><ellipse cx="53" cy="66" rx="1.4" ry="1.6" fill="#7a5230" opacity=".55"/><ellipse cx="122" cy="43" rx="1.3" ry="2.1" fill="#7a5230" opacity=".55"/><ellipse cx="59" cy="55" rx="1.3" ry="2.4" fill="#7a5230" opacity=".55"/><ellipse cx="107" cy="35" rx="2.9" ry="2.0" fill="#7a5230" opacity=".55"/><ellipse cx="103" cy="59" rx="3.3" ry="1.9" fill="#7a5230" opacity=".55"/><ellipse cx="93" cy="55" rx="1.9" ry="2.6" fill="#7a5230" opacity=".55"/><ellipse cx="124" cy="81" rx="1.7" ry="2.1" fill="#7a5230" opacity=".55"/><ellipse cx="102" cy="63" rx="3.6" ry="2.5" fill="#7a5230" opacity=".55"/><ellipse cx="71" cy="70" rx="3.9" ry="1.2" fill="#7a5230" opacity=".55"/><ellipse cx="88" cy="42" rx="3.3" ry="1.3" fill="#7a5230" opacity=".55"/><ellipse cx="97" cy="58" rx="1.1" ry="2.3" fill="#7a5230" opacity=".55"/><ellipse cx="132" cy="67" rx="2.7" ry="2.8" fill="#7a5230" opacity=".55"/><ellipse cx="75" cy="53" rx="3.1" ry="2.2" fill="#7a5230" opacity=".55"/><ellipse cx="109" cy="83" rx="2.4" ry="2.7" fill="#7a5230" opacity=".55"/><ellipse cx="69" cy="62" rx="3.1" ry="1.1" fill="#7a5230" opacity=".55"/><ellipse cx="128" cy="76" rx="1.9" ry="2.2" fill="#7a5230" opacity=".55"/><ellipse cx="122" cy="84" rx="2.3" ry="2.4" fill="#7a5230" opacity=".55"/><ellipse cx="120" cy="54" rx="1.1" ry="1.9" fill="#7a5230" opacity=".55"/><ellipse cx="56" cy="71" rx="1.4" ry="1.1" fill="#7a5230" opacity=".55"/><ellipse cx="133" cy="50" rx="1.4" ry="1.5" fill="#7a5230" opacity=".55"/></g></g>
+<path class="crack" d="M6 120L19 112L24 104L32 100L40 113L47 112L55 125L66 115L69 106L82 98L89 110L99 113L108 126L116 113L127 111L137 102L146 113L155 112L164 120M55 125L51 141L58 150M82 98L77 81L86 70L82 58M108 126L115 142L111 156M137 102L142 86L136 74"/>
+</svg><div id="flash"></div></div>
+<div id="name">点下面的按钮孵蛋</div>
+<button id="go">收下 🎒</button>
+</main>
+<script>
+const colors={普通:'#dfe8ff',稀有:'#4cc3ff',史诗:'#c58bff',传说:'#ffb300',神话:'#ff6b9d'};
+const st=document.getElementById('st'),go=document.getElementById('go'),nm=document.getElementById('name');
+
+const cv=document.getElementById('fx'),g=cv.getContext('2d');let ps=[],ac;
+function size(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}
+function add(n,o){for(let i=0;i<n;i++)ps.push({life:1,r:Math.random()*6,...o()})}
+(function loop(){g.clearRect(0,0,cv.width,cv.height);
+ ps=ps.filter(p=>(p.life-=p.d)>0);
+ ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.gy;if(p.shell&&p.y>cv.height*.84&&p.vy>0){p.vy*=-.35;p.vx*=.7;p.spin*=.5}p.r+=p.spin??.15;g.save();g.globalAlpha=Math.min(1,p.life*2);g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.beginPath();
+  if(p.star){for(let i=0;i<8;i++){const q=i%2?p.s/3:p.s,a=i*Math.PI/4;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}}
+  else if(p.shell){g.moveTo(-p.s,-p.s*.2);g.lineTo(-p.s*.3,-p.s*.8);g.lineTo(p.s*.7,-p.s*.5);g.lineTo(p.s,p.s*.3);g.lineTo(0,p.s*.6);g.strokeStyle="#fff6e4";g.lineWidth=2;g.closePath();g.stroke()}
+  else g.rect(-p.s/2,-p.s/4,p.s,p.s/2);
+  g.fill();g.restore()});
+ requestAnimationFrame(loop)})();
+function tone(f,d,t='triangle',v=.08,w=0){ac=ac||new AudioContext();const a=ac.currentTime+w,o=ac.createOscillator(),k=ac.createGain();o.type=t;o.frequency.value=f;k.gain.setValueAtTime(v,a);k.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(k).connect(ac.destination);o.start(a);o.stop(a+d)}
+function snap(v=.4,d=.09){ac=ac||new AudioContext();const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,4)*v;const o=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1200;o.buffer=b;o.connect(f).connect(ac.destination);o.start()}
+{let h='<ellipse cx="190" cy="345" rx="135" ry="38" fill="#2a1a0c"/>';const R=k=>(Math.random()-.5)*k;
+for(let i=0;i<420;i++){const a=Math.random()*6.28,x=190+Math.cos(a)*(70+R(80)),y=345+Math.sin(a)*(20+R(30));h+=`<path d="M${x} ${y}q${R(30)} ${R(16)} ${-Math.sin(a)*45+R(20)} ${Math.cos(a)*12+R(10)}" fill="none" stroke="hsl(${34+R(14)} 55% ${28+Math.random()*34}%)" stroke-width="${1+Math.random()*2}" stroke-linecap="round"/>`}
+document.getElementById('nest').innerHTML=h}
+const sparks=(n,c)=>add(n,()=>{const a=Math.random()*6.28,q=140+Math.random()*50,x=cv.width/2+Math.cos(a)*q,y=cv.height*.55+Math.sin(a)*q;return{x,y,vx:-Math.cos(a)*3,vy:-Math.sin(a)*3,gy:0,d:.022,s:7,c,star:1}});
+function burst(c){const x=cv.width/2,y=cv.height*.55,v=k=>(Math.random()-.5)*k;
+ add(28,()=>({x,y,vx:v(16),vy:v(14)-4,gy:.45,d:.006,s:7+Math.random()*13,c:['#e3c49a','#cfa877','#f1dcba'][Math.random()*3|0],shell:1,spin:v(.5)}));
+ add(70,()=>({x,y,vx:v(18),vy:v(18),gy:.08,d:.015,s:4+Math.random()*9,c:Math.random()<.5?c:'#fff',star:1}));
+ add(130,()=>({x:Math.random()*cv.width,y:-Math.random()*220,vx:v(2),vy:2+Math.random()*3,gy:.02,d:.006,s:10,c:['#ffd23f','#ff5d73','#3bceac','#4cc3ff','#c58bff'][Math.random()*5|0]}))}
+function play(n,img,r,msg){
+  size();ps=[];const banner=document.getElementById('banner');banner.textContent='';
+  go.onclick=()=>frameElement.closest(".modal-overlay").classList.remove("open");
+  go.disabled=true;st.className='';st.style.setProperty('--c','#fff');nm.textContent='蛋在动……';
+  document.getElementById('pet').textContent='';
+  setTimeout(()=>st.className='s1',50);
+  [200,700,1300,1700,2100,2500,2700,2900,3100].forEach((t,i)=>setTimeout(()=>{sparks(10+i*3,i>5?colors[r]:'#fff');snap(.25+i*.05)},t));
+  setTimeout(()=>{st.className='s2';nm.textContent='裂开了！'},1200);
+  setTimeout(()=>{st.className='s3';st.style.setProperty('--c',colors[r])},2400);
+  setTimeout(()=>{st.className='open';const im=new Image();im.src=img;im.alt=n;im.onerror=()=>im.replaceWith('🐾');document.getElementById('pet').replaceChildren(im);nm.textContent=msg;go.disabled=false;
+    banner.textContent=r==='神话'?'👑 神话降临！':r==='普通'?'🎉 孵出来啦！':'✨ '+r+'宠物！';
+    burst(colors[r]);snap(1,.35);tone(90,.8,'sine',.3);[523,659,784,1047,1319].forEach((f,i)=>tone(f,.6,'triangle',.09,i*.09))},3300);
+};
+<\/script></body></html>
+</script>
+<script>
+function showHatch(pet, msg) {
+  const f = document.getElementById('hatch-frame');
+  f.onload = () => f.contentWindow.play(pet.name, pet.stages[0].img, pet.rarity, msg);
+  f.srcdoc = document.getElementById('hatch-tpl').textContent.replaceAll('<\\/script>', '</scr' + 'ipt>');
+  document.getElementById('hatch-modal').classList.add('open');
+}
+</script>
 <div id="gacha-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="抽奖结果">
   <div class="modal-box">
     <div class="hint" style="font-weight:bold">MYSTERY BOX OPENED</div>
@@ -614,9 +816,21 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     </div>
   </div>
 </div>
+
+<!-- 👇 新版本提示弹窗（轻量） 👇 -->
+<div id="new-ver-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:2.8rem;">🎉</div>
+    <h3 style="color:var(--primary); margin:8px 0;">新版本 V1.4 上线啦！</h3>
+    <div class="hint" style="margin-bottom:16px;">3D 抓宠、扭蛋机、破蛋动画等新功能等你体验！</div>
+    <button class="btn-action btn-block" data-action="openUpdate" style="margin-bottom:8px;">📢 查看更新公告</button>
+    <button class="btn-action btn-block" data-action="close" style="background:#fff;border:1px solid var(--border);color:var(--text);">稍后再看</button>
+  </div>
+</div>
   
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.1/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="shared.js"></script>
 
 <script>
@@ -848,6 +1062,57 @@ function loadEntry(e) {                                    // 让某只宠物出
 }
 function emptyActive() { state.petType = ''; state.petLevel = 0; state.pet = freshPet(); state.equipped = emptyGear(); }
 function returnGear(g) { Object.values(g || {}).filter(Boolean).forEach(it => state.inventory.push(it)); }   // 放生时，配件回到背包
+let mcReady = false;
+function initMinecraft3D(){
+ if(mcReady){dispatchEvent(new Event('resize'));return}
+ if(!window.THREE)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cv=$('mc-bg3d'),st=$('mc-stage');let R;
+ try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false})}catch(e){return}
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new THREE.Scene();S.background=new THREE.Color('#8ec9ff');S.fog=new THREE.Fog('#8ec9ff',20,42);
+ const cam=new THREE.PerspectiveCamera(50,1,.1,100);
+ S.add(new THREE.HemisphereLight('#ffffff','#556b2f',.8));const sun=new THREE.DirectionalLight('#fff3d0',.8);sun.position.set(10,20,8);S.add(sun);
+ const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){const v=195+Math.random()*60|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(i,j,1,1)}
+ const tex=new THREE.CanvasTexture(c);tex.magFilter=tex.minFilter=THREE.NearestFilter;
+ const h=(x,z)=>Math.max(0,Math.round(1.2+Math.sin(x*.35)*1.1+Math.cos(z*.3)*1.1+Math.sin((x+z)*.2)));
+ const B=[];
+ for(let x=-14;x<14;x++)for(let z=-16;z<10;z++){const H=h(x,z);B.push([x,H,z,H<1?'#d9c27a':'#5fb83f']);if(H>0)B.push([x,H-1,z,'#8b5a2b'])}
+ [[-7,-6],[6,-9],[-2,-12],[10,-3],[-11,-1],[2,-5]].forEach(([x,z])=>{const H=h(x,z);for(let y=1;y<=3;y++)B.push([x,H+y,z,'#7a5230']);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let k=0;k<2;k++)B.push([x+a,H+4+k,z+b,'#3f8f2a']);B.push([x,H+6,z,'#4fa83a'])});
+ const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({map:tex}),B.length),M=new THREE.Matrix4(),C=new THREE.Color();
+ B.forEach((b,i)=>{M.makeTranslation(b[0],b[1],b[2]);im.setMatrixAt(i,M);C.set(b[3]).offsetHSL(0,0,(Math.random()-.5)*.06);im.setColorAt(i,C)});S.add(im);
+ const sq=new THREE.Mesh(new THREE.BoxGeometry(3,3,.5),new THREE.MeshBasicMaterial({color:'#ffe14d',fog:false}));sq.position.set(14,16,-30);S.add(sq);
+ const cl=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(4+Math.random()*4,.8,2+Math.random()*2),new THREE.MeshLambertMaterial({color:'#fff',transparent:true,opacity:.92}));m.position.set(-22+Math.random()*44,11+Math.random()*2,-18+Math.random()*12);S.add(m);cl.push(m)}
+ function size(){const w=st.clientWidth,hh=st.clientHeight;if(!w)return;R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
+ size();addEventListener('resize',size);
+ let lastW = 0, lastH = 0;
+(function loop(t){
+  t /= 1000;
+  if (st.clientWidth && (st.clientWidth !== lastW || st.clientHeight !== lastH)) {
+    lastW = st.clientWidth;
+    lastH = st.clientHeight;
+    size();
+  }
+  const a = reduced ? 0 : Math.sin(t * .12) * .35;
+  cam.position.set(Math.sin(a) * 16, 9, Math.cos(a) * 16 + 2);
+  cam.lookAt(0, 2, -3);
+  cl.forEach((m, i) => {
+    if (!reduced) m.position.x += .01 * (1 + i % 3 * .5);
+    if (m.position.x > 24) m.position.x = -24;
+  });
+  if (st.clientWidth && $('mc-catch-modal').classList.contains('open')) R.render(S, cam);
+  requestAnimationFrame(loop);
+})(0);
+ mcReady=true;
+}
+// 10 只 Minecraft 宠物的剪影（按图片描出来的轮廓）：[宽, 高, 路径]
+const SHAPES = {"ender":[350,300,"M340,25 311,12 306,6 299,7 291,0 285,3 284,8 269,12 239,11 235,17 246,29 247,35 244,39 232,39 234,50 213,47 189,58 183,64 179,64 170,53 156,60 109,67 65,93 58,94 59,102 33,141 28,140 31,124 25,124 25,107 15,104 9,98 0,97 16,133 16,156 23,158 28,170 37,170 44,175 44,179 51,178 54,183 57,180 66,183 68,178 79,179 82,185 88,183 93,176 99,177 99,211 94,212 99,212 100,217 85,226 84,232 76,242 74,249 77,251 77,261 72,275 73,282 126,281 121,271 126,268 126,262 133,252 132,247 144,240 134,242 134,234 151,218 164,216 174,217 174,228 185,245 185,249 181,251 187,250 191,254 192,264 198,264 202,268 210,292 220,298 228,299 229,294 247,295 242,282 249,276 234,274 228,267 229,259 241,257 243,252 280,250 288,268 298,265 313,274 317,270 329,273 321,258 315,254 316,249 323,250 320,243 310,239 296,226 296,230 291,231 276,212 272,188 277,165 273,151 283,117 290,107 315,100 336,101 344,96 349,83 349,73Z"],"creeper":[210,342,"M202,18 151,0 4,9 4,100 0,103 5,104 5,165 63,167 63,176 53,177 52,180 53,261 44,263 43,266 24,268 26,332 120,341 137,338 139,323 167,325 183,320 183,259 161,262 161,206 156,205 156,186 161,185 162,179 156,175 156,170 162,166 202,164 202,84 209,83 203,80Z"],"enderman":[224,413,"M197,0 154,22 148,22 147,17 155,13 157,8 172,4 156,6 150,13 143,13 131,19 130,24 116,25 115,20 103,20 86,24 85,28 75,29 74,24 82,20 83,16 99,12 91,12 81,16 80,20 68,21 57,26 54,32 26,34 44,155 50,156 53,170 64,170 65,176 58,188 43,186 40,206 7,220 11,253 3,261 0,270 4,274 5,285 15,287 18,313 30,313 39,320 87,324 87,406 113,407 122,403 122,317 131,314 133,411 158,412 167,409 167,302 171,301 170,292 182,283 182,269 223,241 198,157 191,156 193,147 199,145 211,133Z"],"illager":[354,537,"M147,3 148,156 105,157 92,192 86,195 86,207 72,241 65,244 58,242 58,230 49,229 49,216 42,216 40,212 40,200 47,198 42,155 17,158 18,170 22,172 24,200 0,203 2,234 7,234 10,241 11,274 24,275 38,271 50,273 50,297 47,304 58,323 73,340 122,339 125,337 131,315 140,314 140,423 151,427 146,520 152,530 199,536 212,526 218,526 226,530 277,534 292,516 287,430 292,429 295,424 295,392 291,387 293,358 341,357 353,337 351,310 346,309 345,301 335,293 328,212 336,203 336,189 339,186 337,157 275,157 275,12 271,2 202,0 201,3Z"],"skeleton":[479,529,"M248,0 137,6 94,19 89,23 88,34 62,42 61,57 46,64 53,137 55,142 69,143 73,179 76,182 75,192 70,193 48,168 43,172 44,182 22,193 21,200 0,214 23,243 39,242 42,245 42,249 32,262 116,374 130,387 131,395 139,403 134,432 135,448 131,450 127,489 122,494 122,512 138,528 171,523 178,525 178,521 174,520 174,503 169,498 174,464 173,451 177,445 179,426 184,425 184,410 194,406 212,407 213,431 218,438 222,477 218,486 218,501 242,513 273,508 276,505 276,489 264,482 258,435 274,435 258,430 255,398 265,391 265,362 262,353 270,350 333,408 334,414 344,419 356,418 357,404 369,399 369,389 383,385 383,359 397,356 397,328 411,325 408,275 402,271 402,254 415,250 419,244 430,244 432,240 451,237 451,227 468,223 469,214 478,210 477,200 468,199 467,194 458,192 453,184 422,189 422,197 426,202 425,211 416,210 412,204 394,204 391,194 378,195 373,144 359,142 357,117 364,113 360,95 353,86 337,85 334,62 320,60 316,44 300,43 292,33 282,33 277,20 270,20 267,16 254,16Z"],"slime":[260,233,"M0,13 1,203 8,211 37,212 50,215 55,220 76,218 86,223 94,220 109,221 113,224 174,232 252,190 254,72 259,61 255,54 256,9 94,0Z"],"spider":[437,224,"M0,172 11,191 50,194 63,214 79,210 81,198 104,178 132,179 134,187 126,210 148,211 154,223 163,215 162,205 168,198 171,182 179,174 183,160 212,160 235,168 238,173 262,174 344,167 344,161 358,169 361,164 374,164 408,186 410,192 406,193 406,196 422,196 436,178 374,136 371,130 345,112 344,105 351,103 351,98 344,97 345,47 301,49 299,42 291,36 269,34 268,13 233,14 228,10 228,6 214,3 193,4 156,0 106,1 103,7 77,3 77,103 89,107 90,113 43,142 33,142 31,149 5,164Z"],"steve":[235,484,"M187,8 141,7 139,0 128,1 125,6 70,5 51,22 51,102 58,105 58,119 52,120 52,132 1,133 0,192 11,198 9,319 58,317 59,432 74,453 74,483 178,467 180,311 183,308 222,306 224,300 234,299 231,134 189,130 190,36Z"],"wither":[437,435,"M435,67 405,60 305,63 302,65 305,66 303,123 294,124 293,120 284,120 291,4 283,4 280,0 277,4 147,3 144,124 140,124 139,121 126,121 125,116 117,115 118,67 115,61 43,58 42,54 38,54 37,58 18,57 7,64 8,91 0,92 0,95 3,96 3,100 8,101 8,119 3,120 3,124 8,125 8,172 47,173 52,185 108,186 110,217 107,218 107,262 112,281 107,282 106,325 113,333 179,334 178,412 181,434 231,434 236,333 301,333 346,325 343,282 307,281 308,276 341,260 339,219 318,219 317,214 337,198 338,186 365,186 376,175 431,174 432,170 436,170 434,158 428,157Z"],"zombie":[309,469,"M73,0 23,20 24,161 46,162 54,170 54,175 50,179 5,179 0,239 64,295 65,346 57,442 58,465 85,468 125,462 129,456 154,459 159,456 188,454 195,450 198,437 198,385 191,334 195,278 193,251 198,250 248,284 300,278 306,271 308,214 303,213 301,207 288,206 275,196 268,196 228,174 229,9Z"]};
+const shapeOf = id => {
+  const [w, h, d] = SHAPES[id];
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}"/></svg>`);
+};
 function pickPet(theme = 'basic') {
   // 筛选出该主题下的所有宠物
   const pool = PET_TYPES.filter(t => (t.theme || 'basic') === theme);
@@ -2035,18 +2300,18 @@ saveSkills() {
   if (state.coins < HATCH_COST) return toast(`❌ 金币不足，需要 ${HATCH_COST} 金币`);
   state.coins -= HATCH_COST;
   const e = { type: pickPet().id, level: 1, pet: freshPet(70), equipped: emptyGear() };
-  const name = PET_TYPES.find(t => t.id === e.type).name;
+  const pet = PET_TYPES.find(t => t.id === e.type), name = pet.name;
   
   if (petCount() >= MAX_PETS) {
     if (!state.warehouse) state.warehouse = [];
     state.warehouse.push(e);
     render(); 
-    toast(`🎉 咔嚓！你孵出了「${name}」！因为收纳箱满了，已放进仓库`);
+    showHatch(pet, `你孵出了「${name}」！收纳箱满了，已放进仓库`);
   } else {
     const stored = state.petLevel > 0;
     if (stored) state.box.push(e); else loadEntry(e);
     render(); 
-    toast(`🎉 咔嚓！你孵出了「${name}」！${stored ? '已放进收纳箱' : ''}`);
+    showHatch(pet, `你孵出了「${name}」！${stored ? '已放进收纳箱' : ''}`);
   }
 },
 
@@ -2073,7 +2338,76 @@ saveSkills() {
     }
   },
 
-  previewTheme({ theme }) {
+  startMinecraftCatch() {
+  const btn = $('btn-mc-gacha');
+  if (btn.disabled) return;
+  if (state.coins < 150) return toast('❌ 金币不足，需要 150 金币');
+  btn.disabled = true;
+
+  // 按权重抽取，扣金币后立刻入库（中途关闭弹窗或刷新也不会丢）
+  const picked = pickPet('minecraft');
+  state.coins -= 150;
+  const newPet = { type: picked.id, level: 1, pet: freshPet(70), equipped: emptyGear() };
+  const full = petCount() >= MAX_PETS;
+  if (full) (state.warehouse = state.warehouse || []).push(newPet);
+  else if (state.petLevel > 0) state.box.push(newPet);
+  else loadEntry(newPet);
+  save(); pushSave(true);
+
+  const stage = $('mc-stage'), bushes = [...stage.querySelectorAll('.mc-bush')], bang = $('mc-bang'), img = $('mc-pet'),
+        title = $('mc-title'), closeBtn = $('btn-mc-close');
+  stage.classList.remove('caught', 'catching', 'leg', 'shake');
+  bushes.forEach(b => b.classList.remove('rus')); bang.classList.remove('on');
+  title.textContent = ''; closeBtn.style.display = 'none';
+  const i = Math.floor(Math.random() * 3), bush = bushes[i], x = ['18%', '50%', '82%'][i];
+  bang.style.left = img.style.left = x;
+  img.style.top = '80%';
+  img.className = 'mc-pet sil';
+  const url = petImageOf(newPet);
+  img.src = SHAPES[picked.id] ? shapeOf(picked.id) : url;
+  stage.style.setProperty('--c', '#9bb0a5');
+
+  openModal('mc-catch-modal');
+  initMinecraft3D();
+
+  const color = { '普通': '#9bb0a5', '稀有': '#2fa7ff', '史诗': '#a855f7', '传说': '#ffb300', '神话': '#ff5d73' }[picked.rarity] || '#9bb0a5';
+  const wait = { '稀有': 2000, '史诗': 2600, '传说': 3200, '神话': 3800 }[picked.rarity] || 1500;
+  setTimeout(() => bush.classList.add('rus'), 100);
+  setTimeout(() => bang.classList.add('on'), 700);
+  setTimeout(() => { bushes.forEach(b => b.classList.remove('rus')); bang.classList.remove('on'); img.classList.add('out'); }, 1600);
+  setTimeout(() => {
+    stage.classList.add('catching');
+    const steps = { '稀有': ['#9bb0a5', '#2fa7ff'], '史诗': ['#9bb0a5', '#2fa7ff', '#a855f7'], '传说': ['#9bb0a5', '#2fa7ff', '#a855f7', '#ffb300'],
+      '神话': ['#2fa7ff', '#a855f7', '#ffb300', '#ff5d73', '#3bceac'] }[picked.rarity] || ['#9bb0a5'];
+    let k = 0;
+    const tick = () => {
+      // 神话一直变彩虹色；其他逐级升色，停在自己的稀有度颜色
+      stage.style.setProperty('--c', steps[picked.rarity === '神话' ? k % steps.length : Math.min(k, steps.length - 1)]);
+      k++;
+    };
+    tick();
+    const timer = setInterval(tick, picked.rarity === '神话' ? 150 : wait / (steps.length + 1));
+    setTimeout(() => clearInterval(timer), wait - 20);
+  }, 2400);
+  setTimeout(() => {
+    stage.classList.remove('catching');
+    img.src = url;
+    img.classList.remove('sil');
+    stage.style.setProperty('--c', color);
+    stage.style.setProperty('--ray', color + '66');
+    stage.classList.toggle('leg', picked.rarity === '传说' || picked.rarity === '神话');
+    stage.classList.add('caught');
+    title.textContent = `✨ 抓到 ${picked.stages[0].name}！ ✨`;
+    const flash = $('mc-flash');
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    closeBtn.style.display = 'block';
+    btn.disabled = false;
+    render();
+    toast(full ? `🎉 【${picked.stages[0].name}】已存入仓库` : `🎉 抓到了【${picked.stages[0].name}】！`);
+  }, 2400 + wait);
+},
+
+previewTheme({ theme }) {
     // 1. 筛选出该主题下的所有宠物
     const pool = PET_TYPES.filter(t => t.theme === theme);
     if (!pool.length) return toast('该主题盲盒暂未开放！');
@@ -2308,8 +2642,29 @@ toWarehouse({ id }) {
     }
   },
 
-  async gachaStationery() {
+initGachaMachine() {
+  const dome = $('st-dome');
+  if (!dome) return;
+  dome.innerHTML = '';
+  const colors = ['#ff5d73','#ffa630','#ffd23f','#3bceac','#2fa7ff','#7b6cff','#ff6fb5'];
+  const pts = [];
+  for (let i=0, tries=0; pts.length<18 && tries<3000; tries++) {
+    const x=8+Math.random()*73, y=28+Math.random()*53;
+    if (Math.hypot(x+9.5-50, y+9.5-50) > 38) continue;
+    if (pts.some(p=>Math.hypot(p.x-x, p.y-y) < 17)) continue;
+    pts.push({x,y});
+  }
+  pts.sort((a,b)=>a.y-b.y).forEach((p,i)=>{
+    const c=document.createElement('div'); c.className='cap';
+    c.style.cssText=`left:${p.x}%;top:${p.y}%;--c:${colors[i%colors.length]};--d:${-Math.random()*.3}s;--d2:${-Math.random()*2.2}s;--x:${(Math.random()-.5)*16}px;--y:${-Math.random()*22}px;--r:${(Math.random()-.5)*120}deg;transform:rotate(${Math.random()*360}deg)`;
+    dome.appendChild(c);
+  });
+},
+
+async gachaStationery() {
     const GACHA_PRICE = 40;
+    const btn = $('st-gacha-btn'), dome = $('st-dome'), drop = $('st-drop'), knob = $('st-knob');
+    if (btn.disabled) return;
     if (state.coins < GACHA_PRICE) return toast(`❌ 金币不足，需要 ${GACHA_PRICE} 金币`);
 
     // 获取所有参与盲盒的奖品
@@ -2321,6 +2676,13 @@ toWarehouse({ id }) {
     let r = Math.random() * totalWeight;
     const prize = items.find(i => (r -= i.gacha_weight) < 0) || items[0];
 
+    btn.disabled = true;
+    btn.textContent = '扭蛋中...';
+    drop.classList.remove('go'); drop.style.opacity = 0;
+    knob.style.transform = 'rotate(360deg)';
+    dome.classList.add('mix');
+    const stop = () => { dome.classList.remove('mix'); knob.style.transform = ''; btn.disabled = false; btn.textContent = '扭一下！(40🪙)'; };
+
     // 扣钱
     state.coins -= GACHA_PRICE;
     
@@ -2328,6 +2690,7 @@ toWarehouse({ id }) {
     if (prize.stock <= 0) {
       state.coins += 15; // 退回 15 金币作为安慰
       save(); pushSave(true); render();
+      stop();
       return toast(`🎁 抽中了【${prize.name}】，但刚好没货了。已退还 15🪙 安慰奖给你。`);
     }
 
@@ -2341,6 +2704,7 @@ toWarehouse({ id }) {
     if (errStock || !updated || updated.length === 0) {
       state.coins += 15; // 别人抢走了，退款
       save(); pushSave(true); render();
+      stop();
       return toast(`🎁 抽中了【${prize.name}】，但手慢了被抢空了。已退还 15🪙 安慰奖给你。`);
     }
 
@@ -2351,13 +2715,23 @@ toWarehouse({ id }) {
     if (errOrder) {
       await Auth.sb.from('stationery_stock').update({ stock: prize.stock }).eq('id', prize.id).eq('stock', prize.stock - 1);
       state.coins += GACHA_PRICE; save(); pushSave(true); render();
+      stop();
       return toast('❌ 下单失败，金币已全额退还，请稍后再试');
     }
 
     save(); pushSave(true); render();
-    $('gacha-reward-icon').textContent = prize.icon;
-    $('gacha-reward-name').textContent = `恭喜抽中：${prize.name}（请找老师领取实物）`;
-    openModal('gacha-modal');
+    setTimeout(() => {
+      stop();
+      drop.style.setProperty('--c', '#ffd23f'); drop.classList.add('go');
+      setTimeout(() => {
+        const modal = $('prize-modal'), big = $('prize-big');
+        const color = ['#ff5d73','#ffa630','#ffd23f','#3bceac','#2fa7ff','#7b6cff','#ff6fb5'][Math.floor(Math.random() * 7)];
+        $('prize-winner').innerHTML = `<div><span class="em">${prize.icon}</span>${prize.name}</div>`;
+        big.style.setProperty('--c', color); modal.style.setProperty('--rc', color);
+        modal.classList.remove('lit', 'open'); modal.classList.add('show'); big.classList.add('shake');
+        setTimeout(() => { big.classList.remove('shake'); modal.classList.add('open', 'lit'); }, 800);
+      }, 800);
+    }, 1500);
   },
 
   gacha() {
@@ -2532,7 +2906,7 @@ toWarehouse({ id }) {
     toast(`🎁 已送出【${it.name}】`);
   },
   openGuide() { openModal('guide-modal'); },
-  openUpdate() { openModal('update-modal'); }, // 👈 新增：随时查看更新公告
+  openUpdate() { location.href = 'changelog.html'; }, // 👈 新增：随时查看更新公告
   logout() { Auth.logout(); }
 };
 
@@ -3079,11 +3453,11 @@ Auth.ready.then(async () => {
   }
 
   // 👇 下面保留你原本的版本更新检测 (const APP_VERSION = 'v1.2'; ...)
-  const APP_VERSION = 'v1.3'; // 👈 以后每次更新，就把这里的数字改一下（比如 v1.3）
+  const APP_VERSION = 'v1.4';
   const lastVersion = localStorage.getItem('pets_seen_version');
   if (lastVersion !== APP_VERSION) {
-    setTimeout(() => openModal('update-modal'), 1000); // 延迟 1 秒弹出，避免打扰页面加载
     localStorage.setItem('pets_seen_version', APP_VERSION);
+    setTimeout(() => openModal('new-ver-modal'), 1000);
   }
   // 👇 新增：如果是老师或测试号，显示每日工资按钮
   if (me.id.startsWith('teacher') || me.id.startsWith('test')) {
@@ -3324,6 +3698,14 @@ render();
 
 }).catch(() => {});
 
+
+addEventListener('DOMContentLoaded', () => {
+ACTIONS.initGachaMachine();
+$('prize-ok').onclick = () => {
+  $('prize-modal').classList.remove('show');
+  $('st-drop').classList.remove('go'); $('st-drop').style.opacity = 0;
+};
+});
 </script>
 <!-- 交换弹窗：发起方选宠物 -->
 <div id="trade-select-modal" class="modal-overlay" role="dialog">
@@ -3370,21 +3752,6 @@ render();
     <button class="btn-action btn-block" style="margin-top:16px" data-action="close">关闭</button>
   </div>
 </div>
-<!-- 👇 版本更新弹窗 👇 -->
-<div id="update-modal" class="modal-overlay" role="dialog" aria-modal="true">
-  <div class="modal-box" style="text-align:left; width:min(400px, 90vw); max-height:85vh; overflow-y:auto;">
-    <div style="text-align:center; font-size:3rem; margin-bottom:10px;">🎉</div>
-    <h3 style="margin-bottom:12px; color:var(--primary); text-align:center;">全新版本 V1.3 上线！</h3>
-    <div style="background:var(--soft); padding:12px; border-radius:10px; font-size:.9rem; line-height:1.8; margin-bottom:20px;">
-      <div>🎂 <b>新增：</b> 专属生日彩蛋！生日当天登录，会有 1000 金币、50 星星和 500 经验惊喜礼物！</div>
-      <div>🎵 <b>新增：</b> 传说之下 (Undertale) 全系神曲上线，快去音乐盒解锁！</div>
-      <div>📖 <b>新增：</b> 右上角新增【❓ 玩法】按钮，不知道怎么玩随时点开看！</div>
-      <div>💬 <b>优化：</b> 留言墙大升级，现在可以分类看同班留言和全服留言啦。</div>
-      <div>👩‍🏫 <b>优化：</b> 修复了老师津贴和多处排版问题，体验更丝滑！</div>
-    </div>
-    <button class="btn-action btn-block" data-action="close">我知道啦，开始游戏 🚀</button>
-  </div>
-</div>
 
 <!-- 👇 玩法大全弹窗 👇 -->
 <div id="guide-modal" class="modal-overlay" role="dialog" aria-modal="true">
@@ -3423,5 +3790,36 @@ render();
     <button class="btn-action btn-block" style="margin-top:16px;" data-action="close">关闭，我去玩了 🎮</button>
   </div>
 </div>
+<!-- 👇 文具扭蛋开奖弹窗 👇 -->
+<div class="prize-modal" id="prize-modal" role="dialog" aria-modal="true">
+  <div class="rays"></div>
+  <div class="title">🎉 恭喜抽中</div>
+  <div class="big" id="prize-big">
+    <div class="paper" id="prize-winner"></div>
+    <div class="half t"></div>
+    <div class="half b"></div>
+  </div>
+  <button id="prize-ok">好的</button>
+</div>
+
+<!-- 👇 3D 抓宠弹窗 👇 -->
+<div id="mc-catch-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box" style="text-align:center; padding:15px; width:min(420px, 95vw); background:#f1f8e9; border:4px solid #2e7d32; border-radius:20px;">
+    <h3 style="color:#2e7d32; margin-bottom:10px; font-weight:bold;">🌿 野外探索中...</h3>
+    <div class="mc-stage" id="mc-stage">
+      <canvas id="mc-bg3d" style="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0"></canvas>
+      <div class="rays"></div>
+      <div class="mc-bush" style="left:18%"></div><div class="mc-bush" style="left:50%"></div><div class="mc-bush" style="left:82%"></div>
+      <div class="mc-bang" id="mc-bang">!</div>
+      <img class="mc-pet" id="mc-pet" src="" alt="pet">
+      <div class="mc-net"></div>
+      <div class="mc-title" id="mc-title"></div>
+    </div>
+    <!-- 关闭按钮，点完后才真正结算入库 -->
+    <button class="btn-action btn-block" style="margin-top:15px; background:#2e7d32; color:#fff; display:none;" id="btn-mc-close" data-action="close">收下宠物 🎒</button>
+  </div>
+</div>
+<div class="mc-flash" id="mc-flash"></div>
+    
 </body>
 </html>

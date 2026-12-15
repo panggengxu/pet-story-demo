@@ -143,7 +143,7 @@ details.card[open] summary::before { transform: rotate(90deg); }
   <header>
     <div class="brand">👩‍🏫 老师后台 · <span id="me"></span></div>
     <label style="font-size:.85rem;font-weight:700">当前班级 <select id="cls" aria-label="当前班级"></select></label>
-    <div class="row"><button class="b ghost" data-a="mypw">修改我的密码</button><a href="wall.html" class="b ghost" style="text-decoration:none; display:inline-block; line-height:normal">💬 留言审查</a><a href="stationery.html" class="b gold" style="text-decoration:none; display:inline-block; line-height:normal">🎒 文具后台</a><button class="b" data-a="logout">退出</button></div>
+    <div class="row"><button class="b ghost" data-a="mypw">修改我的密码</button><a href="wall.html" class="b ghost" style="text-decoration:none; display:inline-block; line-height:normal">💬 留言审查</a><a href="wheel.html" class="b gold" style="text-decoration:none; display:inline-block; line-height:normal">🎲 幸运转盘</a><a href="stationery.html" class="b gold" style="text-decoration:none; display:inline-block; line-height:normal">🎒 文具后台</a><button class="b" data-a="logout">退出</button></div>
   </header>
 
   <section class="card" id="admin-card" hidden>
@@ -754,48 +754,48 @@ function render() {
     render();
   },
   async edit(id) {                                         
-    const u = Auth.users().find(x => x.id === id);
-    if (!u) return;
-    const name = prompt('姓名（最多 40 个字）', u.name);
-    if (name === null) return;
-    const code = prompt('学号 / 登录账号（改了以后要用新的登录）\n推荐格式：p + 入学年份后两位 + 3 位序号，例如 p26001', u.id);
-    if (code === null) return;
-    
-    let gender = prompt('性别（输入 M 为男生，F 为女生）', u.gender || 'M');
-    if (gender === null) return;
-    
-    let birthday = prompt('输入生日（6位数字，如 2019年1月20日输入 190120）\n不填请直接取消', u.birthday || '');
-    if (birthday === null) birthday = u.birthday || ''; 
-    if (birthday && !/^\d{6}$/.test(birthday)) return toast('生日必须是6位数字，例如 190120');
-    
-    gender = gender.trim().toUpperCase(); 
-    if (gender !== 'M' && gender !== 'F') return toast('性别只能输入 M 或 F');
-    const n = name.trim(), c = code.trim().toLowerCase();
-    if (!n) return toast('姓名不能为空');  
+  const u = Auth.users().find(x => x.id === id);
+  if (!u) return;
+  const name = prompt('姓名（最多 40 个字）', u.name);
+  if (name === null) return;
+  const code = prompt('学号 / 登录账号（改了以后要用新的登录）\n推荐格式：p + 入学年份后两位 + 3 位序号，例如 p26001', u.id);
+  if (code === null) return;
   
-    try { 
-      // 1. 修改姓名/学号/性别
-      await Auth.call('updateUser', { code: u.id, name: n, newCode: c, gender: gender }); 
-      
-      // 2. 👇 核心修复：调用我们刚建的 RPC 函数来改生日
-      const { error } = await Auth.sb.rpc('update_student_birthday', { 
-        p_student_id: u.uid, 
-        p_birthday: birthday 
-      });
-      if (error) throw error;
-      
-    } catch (e) { 
-      return toast('修改失败：' + e.message); 
-    }
+  let gender = prompt('性别（输入 M 为男生，F 为女生）', u.gender || 'M');
+  if (gender === null) return;
   
-    if (u.id === me.id && c !== u.id) { 
-      alert('你的登录账号已改成 ' + c + '，请用新账号重新登录。'); 
-      return Auth.logout(); 
-    }
+  let birthday = prompt('输入生日（6位数字，如 2019年1月20日输入 190120）\n不填请直接取消', u.birthday || '');
+  if (birthday === null) birthday = u.birthday || ''; 
+  if (birthday && !/^\d{6}$/.test(birthday)) return toast('生日必须是6位数字，例如 190120');
   
-    render(); 
-    toast('✅ 资料和生日已保存'); 
-  },
+  gender = gender.trim().toUpperCase(); 
+  if (gender !== 'M' && gender !== 'F') return toast('性别只能输入 M 或 F');
+  const n = name.trim(), c = code.trim().toLowerCase();
+  if (!n) return toast('姓名不能为空');
+
+  try { 
+    // 1. 修改姓名/学号/性别
+    await Auth.call('updateUser', { code: u.id, name: n, newCode: c, gender: gender }); 
+    
+    // 2. 👇 核心修复：调用我们刚建的 RPC 函数来改生日
+    const { error } = await Auth.sb.rpc('update_student_birthday', { 
+      p_student_id: u.uid, 
+      p_birthday: birthday 
+    });
+    if (error) throw error;
+    
+  } catch (e) { 
+    return toast('修改失败：' + e.message); 
+  }
+
+  if (u.id === me.id && c !== u.id) { 
+    alert('你的登录账号已改成 ' + c + '，请用新账号重新登录。'); 
+    return Auth.logout(); 
+  }
+  
+  render(); 
+  toast('✅ 资料和生日已保存'); 
+},
   async promote() {
     const users = Auth.users(), cs = myClasses(), groups = {}, lines = [];
     let total = 0;
