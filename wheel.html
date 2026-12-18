@@ -459,10 +459,12 @@ addEventListener('resize',()=>{ if(currentMode==='rain' && rainState==='idle') b
 
 Auth.ready.then(() => {
   const users = Auth.users(); const classes = Auth.classes();
-  allData = users.filter(u => u.role === 'student').map(u => ({ name: u.name, class: classes.find(c => c.id === u.classId)?.name || '未分班' }));
+  // 毕业班（代办）的学生不参与抽取
+  const isGrad = n => !!n && String(n).includes('毕业');
+  allData = users.filter(u => u.role === 'student').map(u => ({ name: u.name, class: classes.find(c => c.id === u.classId)?.name || '未分班' })).filter(s => !isGrad(s.class));
   const myUser = Auth.users().find(u => u.id === me.id) || me;
   myClasses = myUser.admin ? classes : classes.filter(c => (myUser.classIds || []).includes(c.id));
-  const clsSelect = $('cls'); clsSelect.replaceChildren(new Option('🌐 全补习中心', 'all')); myClasses.forEach(c => clsSelect.append(new Option(c.name, c.name)));
+  const clsSelect = $('cls'); clsSelect.replaceChildren(new Option('🌐 全补习中心', 'all')); myClasses.filter(c => !isGrad(c.name)).forEach(c => clsSelect.append(new Option(c.name, c.name)));
   updateList();
 });
 </script>
