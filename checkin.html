@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>点名 · Pets Story</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+body{background:#f4f7fe;color:#2b3674;padding:12px}
+main{max-width:1000px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+input,select,button,a.b{font-size:.9rem;min-height:40px;border:1px solid #dfe4f2;border-radius:8px;background:#fff;color:#2b3674;padding:8px 10px;text-decoration:none;cursor:pointer}
+#export{background:#4318ff;color:#fff}
+.wrap{overflow:auto;max-height:70vh;background:#fff;border-radius:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.9rem}
+th,td{border:solid #dfe4f2;border-width:0 1px 1px 0;text-align:center;padding:3px;min-width:56px;background:#fff}
+thead th{position:sticky;top:0;z-index:2}
+th:first-child{position:sticky;left:0;z-index:1;text-align:left;white-space:nowrap}
+thead th:first-child{z-index:3}
+th button{border:0;width:100%;font-weight:700}
+.s{width:auto!important;min-height:30px;font-size:.75rem;font-weight:400!important}
+.c{width:100%;font-size:1.2rem;border:0}
+.c.on{background:#e3f8f0;color:#05875f}
+#msg{margin:8px 0;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><a class="b" href="teacher.html">返回后台</a><select id="cls" aria-label="班级"></select><input type="date" id="date" aria-label="日期"><select id="kind" aria-label="类型"><option>签到</option><option>默写</option><option>功课</option></select><button id="export">导出 Excel</button><button id="history">导出全部题目记录</button></div>
+<div class="bar" id="hw"><select id="subj" aria-label="科目"></select><input id="item" placeholder="功课名称或默写题目" aria-label="项目名称"><button id="add">添加</button></div>
+<div class="bar"><input id="q" placeholder="搜索学生名字" aria-label="搜索学生名字"><label><input type="checkbox" id="todo"> 只看未完成</label></div>
+<p id="msg" role="status">载入中…</p>
+<div class="wrap"><table id="t"></table></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.1/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="shared.js"></script>
+<script>
+const me=Auth.guard('teacher'),$=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('sv');
+const loaded=new Set([today()]);
+const say=m=>$('msg').textContent=m;
+const idle=async()=>{while(Auth.busy())await new Promise(r=>setTimeout(r,200))};
+const load=async d=>{if(loaded.has(d))return;await idle();await Auth.loadDay(d);loaded.add(d)};
+function el(tag,text,fn){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(fn)e.onclick=fn;return e}
+const isCheck=()=>$('kind').value===Auth.CHECKIN;
+const students=()=>Auth.users().filter(u=>u.role==='student'&&u.classId===$('cls').value);
+// 当天的项目，加上还没交齐的旧项目
+const itemsOf=s=>Auth.topics().filter(t=>t.classId===$('cls').value&&t.kind===$('kind').value&&t.subject===s&&(t.due===$('date').value||students().some(u=>!t.done.includes(u.id))));
+function columns(all){
+  const d=$('date').value,k=$('kind').value,rec=Auth.records();
+  if(isCheck())return Auth.SUBJECTS.map(s=>({label:s,full:s,subj:s,done:rec[`${d}|${k}|${s}`]||[]}));
+  return (all?Auth.SUBJECTS:[$('subj').value]).flatMap(s=>itemsOf(s).map(t=>({label:t.title+(t.due&&t.due!==d?`（${t.due.slice(5)}）`:''),full:`${s} ${t.title} ${t.due}`,subj:s,topic:t.id,done:t.done})));
+}
+const shown=()=>{const c=columns();return students().filter(u=>u.name.includes($('q').value.trim())&&(!$('todo').checked||c.some(x=>!x.done.includes(u.id))))};
+let working=false;
+async function mark(col,ids){
+  if(working||!ids.length)return;working=true;
+  try{
+    const on=!ids.every(i=>col.done.includes(i));
+    const change=list=>{const s=new Set(list);ids.forEach(i=>on?s.add(i):s.delete(i));return [...s]};
+    if(!col.topic){
+      const all=Auth.records(),key=`${$('date').value}|${Auth.CHECKIN}|${col.subj}`;
+      all[key]=change(all[key]);Auth.saveRecords(all);
+    }else{
+      const due=Auth.topics().find(t=>t.id===col.topic)?.due;
+      if(due)await load(due);
+      const list=Auth.topics(),t=list.find(x=>x.id===col.topic);
+      if(!t)return;
+      const changed=ids.filter(i=>t.done.includes(i)!==on);
+      t.done=change(t.done);Auth.saveTopics(list);
+      // 同一天、同一科的项目全部完成才发奖励
+      if(due){
+        const group=list.filter(x=>x.classId===t.classId&&x.kind===t.kind&&x.subject===t.subject&&x.due===due);
+        const all=Auth.records(),key=`${due}|${t.kind}|${t.subject}`,set=new Set(all[key]);
+        changed.forEach(i=>group.every(x=>x.done.includes(i))?set.add(i):set.delete(i));
+        all[key]=[...set];Auth.saveRecords(all);
+      }
+    }
+    say(on?'已打勾':'已取消打勾');
+  }catch(e){say('没有保存成功：'+e.message)}
+  finally{working=false;render()}
+}
+async function rename(id){
+  const old=Auth.topics().find(t=>t.id===id);if(!old)return;
+  const title=prompt('新的名称',old.title)?.trim();
+  if(!title||title===old.title)return;
+  await idle();
+  const {data,error}=await Auth.sb.from('topics').update({title}).eq('id',id).select();
+  if(error||!data.length)return say('改名没有成功：'+(error?error.message:'数据库没有允许修改'));
+  await Auth.refresh();render();say('已改名');
+}
+function remove(id){
+  const list=Auth.topics(),t=list.find(x=>x.id===id);
+  if(!t||!confirm(`确定删除「${t.title}」？打勾记录也会删除，已发的奖励不会扣回。`))return;
+  Auth.saveTopics(list.filter(x=>x.id!==id));render();say('已删除');
+}
+function render(){
+  const t=$('t'),c=columns(),w=t.parentNode,x=w.scrollLeft,y=w.scrollTop;
+  $('hw').style.display=isCheck()?'none':'';
+  t.replaceChildren();
+  const head=t.createTHead().insertRow();head.append(el('th','学生'));
+  c.forEach(col=>{const th=el('th');th.append(el('button',col.label,()=>mark(col,shown().map(u=>u.id))));if(col.topic){const a=el('button','改名',()=>rename(col.topic)),b=el('button','删除',()=>remove(col.topic));a.className=b.className='s';th.append(a,b)}head.append(th)});
+  head.append(el('th','合计'));
+  const body=t.createTBody();
+  shown().forEach(u=>{
+    const tr=body.insertRow();tr.append(el('th',u.name));
+    c.forEach(col=>{const on=col.done.includes(u.id),b=el('button',on?'✓':'',()=>mark(col,[u.id]));b.className=on?'c on':'c';b.setAttribute('aria-label',`${u.name} ${col.full}`);b.setAttribute('aria-pressed',on);tr.insertCell().append(b)});
+    tr.insertCell().textContent=`${c.filter(col=>col.done.includes(u.id)).length}/${c.length}`;
+  });
+  w.scrollLeft=x;w.scrollTop=y;
+}
+$('add').onclick=()=>{
+  const title=$('item').value.trim();if(!title||!$('cls').value)return say('请先选班级并填写名称');
+  const list=Auth.topics();
+  list.push({id:crypto.randomUUID(),classId:$('cls').value,kind:$('kind').value,subject:$('subj').value,title,due:$('date').value,done:[]});
+  Auth.saveTopics(list);$('item').value='';say('已添加');render();
+};
+$('export').onclick=()=>{
+  const c=columns(true),d=$('date').value,k=$('kind').value;
+  if(!c.length)return say('没有可以导出的项目');
+  const ws=XLSX.utils.aoa_to_sheet([['学生',...c.map(x=>x.full),'合计'],...students().map(u=>[u.name,...c.map(x=>x.done.includes(u.id)?'✓':''),c.filter(x=>x.done.includes(u.id)).length])]);
+  ws['!cols']=[{wch:16},...c.map(x=>({wch:Math.max(10,x.full.length+4)}))];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,k);
+  XLSX.writeFile(wb,`点名簿_${$('cls').selectedOptions[0].text}_${d}_${k}.xlsx`);
+};
+$('history').onclick=()=>{
+  const stu=students(),list=Auth.topics().filter(t=>t.classId===$('cls').value);
+  if(!list.length)return say('这个班还没有题目记录');
+  const rows=list.map(t=>[t.due,t.kind,t.subject,t.title,`${stu.filter(u=>t.done.includes(u.id)).length}/${stu.length}`,...stu.map(u=>t.done.includes(u.id)?'✓':'')]).sort((a,b)=>(a[2]+a[0]).localeCompare(b[2]+b[0]));
+  const ws=XLSX.utils.aoa_to_sheet([['日期','类型','科目','题目','完成人数',...stu.map(u=>u.name)],...rows]);
+  ws['!cols']=[{wch:12},{wch:6},{wch:12},{wch:30},{wch:10}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'题目记录');
+  XLSX.writeFile(wb,`题目记录_${$('cls').selectedOptions[0].text}.xlsx`);
+};
+$('date').value=today();
+$('date').onchange=async()=>{if(!$('date').value)$('date').value=today();await load($('date').value);render()};
+['cls','kind','subj','todo'].forEach(i=>$(i).onchange=render);
+$('q').oninput=render;
+Auth.ready.then(()=>{
+  const u=Auth.users().find(x=>x.id===me.id);
+  Auth.classes().filter(c=>u.admin||u.classIds.includes(c.id)).forEach(c=>$('cls').append(new Option(c.name,c.id)));
+  Auth.SUBJECTS.forEach(s=>$('subj').append(new Option(s,s)));
+  render();say('点格子打勾，点表头勾整列。');
+  setInterval(()=>{if(!document.hidden&&!Auth.busy()&&!working)Auth.refresh().then(render).catch(()=>{})},30000);
+});
+</script>
+</body>
+</html>
