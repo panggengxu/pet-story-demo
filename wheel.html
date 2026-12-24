@@ -100,6 +100,44 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--red)}
 #go-wheel:disabled, #go-jar:disabled, #go-rain:disabled, #go-gacha:disabled { background: #b9bdd0; box-shadow: 0 4px 0 #8e92a8; color: #f4f5fa; cursor: not-allowed; transform: none; letter-spacing: .05em; }
 #go-wheel:disabled { border-color: #e6e8f2; }
 .knob:disabled { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
+.stage-bomb{position:relative;width:min(100%,560px);border-radius:22px;border:3px solid var(--ink);background:radial-gradient(circle at 50% 0%,#2a1f4d,#0d1124 70%);min-height:320px;overflow:hidden;box-shadow:0 0 0 3px #d6303f44,0 14px 30px #0005;margin-top:6px}
+.stage-bomb.bshake{animation:bshake .1s infinite}
+.stage-bomb.bhard{animation:bshake .05s infinite}
+@keyframes bshake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}100%{transform:translate(0,0)}}
+#chips-bomb{display:flex;flex-wrap:wrap;gap:9px;align-content:center;justify-content:center;padding:26px 14px;min-height:314px}
+.bchip{--c:#8ad;font-size:var(--fs,16px);padding:.3em .75em;border-radius:999px;background:#ffffff12;color:var(--c);border:2px solid var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 8px color-mix(in srgb,var(--c) 20%,transparent);white-space:nowrap;transition:transform .5s cubic-bezier(.2,1.4,.4,1),background .08s,color .08s}
+.bchip.has{background:var(--c);color:#0d1124;transform:scale(1.2);box-shadow:0 0 22px var(--c),0 0 4px #fff;transition:transform .08s,background .08s}
+.bchip.boom{opacity:0;transition:opacity .2s}
+.bheat{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#ff1d1dcc 100%);z-index:2}
+#fx-bomb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.bbomb{position:absolute;left:0;top:0;font-size:34px;line-height:1;z-index:4;pointer-events:none;display:none;transition-property:transform;transition-timing-function:cubic-bezier(.3,.9,.4,1.1);filter:drop-shadow(0 0 8px #ff7a1a)}
+.bbomb span{display:block;animation:bpulse var(--pd,.5s) ease-in-out infinite alternate}
+.bbomb.charge span{animation:bcharge .07s linear infinite alternate}
+@keyframes bpulse{to{transform:scale(1.22)}}
+@keyframes bcharge{from{transform:scale(1.3) rotate(-12deg)}to{transform:scale(1.7) rotate(12deg)}}
+.bempty{color:#a6abd6;text-align:center;padding:30px;width:100%}
+.bflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
+.bflash.go{animation:bfl .7s ease-out}
+@keyframes bfl{0%{opacity:1}100%{opacity:0}}
+.breveal{position:absolute;inset:0;display:none;place-items:center;z-index:6;background:#0d1124bb;text-align:center}
+.breveal.show{display:grid;animation:bfade .3s}
+@keyframes bfade{from{opacity:0}}
+.brays{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;margin:-100% 0 0 -100%;background:repeating-conic-gradient(#ffd23f44 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:bspin 14s linear infinite}
+@keyframes bspin{to{transform:rotate(1turn)}}
+.brn{position:relative;font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:clamp(38px,13vw,72px);line-height:1.1;padding:0 12px;overflow-wrap:anywhere;background:linear-gradient(#fff6c0,#ffb300 60%,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ff9d00) drop-shadow(0 3px 0 #7a2a00);animation:bslam .7s cubic-bezier(.2,1.8,.4,1)}
+.brt{position:relative;color:#ffe9a8;font-size:18px;margin-bottom:6px}
+@keyframes bslam{from{transform:scale(3) rotate(-6deg);opacity:0}}
+#ok-bomb{position:relative;margin-top:18px;font:inherit;font-weight:700;font-size:1.05rem;padding:11px 40px;border:0;border-radius:999px;background:#fff;color:#22285a;cursor:pointer}
+#go-bomb{font-family:"ZCOOL KuaiLe",system-ui,sans-serif;font-size:1.5rem;padding:12px 48px;border:0;border-radius:999px;color:#fff;background:var(--red);box-shadow:0 5px 0 #8f1d28;cursor:pointer;letter-spacing:.2em;margin-top:16px}
+#go-bomb:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1d28}
+#go-bomb:disabled{background:#b9bdd0;box-shadow:0 4px 0 #8e92a8;color:#f4f5fa;cursor:not-allowed;transform:none;letter-spacing:.05em}
+.bspeed{display:flex;gap:6px;align-items:center;margin-top:12px;font-size:.9rem;color:var(--soft)}
+.bspeed button{font:inherit;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.bspeed button.on{background:var(--ink);color:#fff}
+@media (prefers-reduced-motion:reduce){.stage-bomb.bshake,.stage-bomb.bhard,.bflash.go,.brays,.brn,.bbomb span{animation:none}.bchip,.bbomb{transition:none}}
+#custom-box{display:none;flex-direction:column;gap:6px;width:min(92vw,440px)}
+#custom-box textarea{font:inherit;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);height:100px;resize:vertical}
+#custom-box small{color:var(--soft);text-align:center}
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 /* ===== 转盘结果：白色卡片 ===== */
@@ -142,6 +180,15 @@ canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 .flash.go{animation:fl .7s ease-out}
 @keyframes fl{0%{opacity:.95}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.big.open,.big.shake,#modal-gacha.quake,.open .ring,.rays,.paper::after{animation:none}.half,.paper{transition-duration:.01s}}
+#picker{width:min(92vw,460px);background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+#picker[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{font:inherit;font-size:.9rem;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#picker p,#picker summary{font-size:.85rem;color:var(--soft);margin-bottom:6px;cursor:default}
+#picker summary{cursor:pointer}
+#pk-names{max-height:180px;overflow-y:auto}
+#pk-names button.off{text-decoration:line-through;opacity:.5}
 </style>
 </head>
 <body>
@@ -154,11 +201,23 @@ canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
   <button id="reset">🔄 重置名单</button>
 </div>
 
+<div id="picker" hidden>
+  <p>勾选要一起抽的班级（可多选）</p>
+  <div class="chips" id="pk-main"></div>
+  <details id="pk-people"><summary id="pk-sum">今天不抽的同学</summary><div class="chips" id="pk-names"></div></details>
+</div>
+
+<div id="custom-box">
+  <textarea id="custom-text" aria-label="自定义抽取内容" placeholder="每行一个，例如奖品：&#10;贴纸&#10;铅笔&#10;小玩具"></textarea>
+  <small>选了「自定义」后，所有抽取方式都会从这里的内容里抽</small>
+</div>
+
 <div class="mode-tabs">
   <button class="mode-btn active" id="tab-wheel">🎡 转盘</button>
   <button class="mode-btn" id="tab-jar">🎋 抽签筒</button>
   <button class="mode-btn" id="tab-rain">🌧️ 名字雨</button>
   <button class="mode-btn" id="tab-gacha">🎰 扭蛋机</button>
+  <button class="mode-btn" id="tab-bomb">💣 定时炸弹</button>
 </div>
 
 <div class="stage-container">
@@ -191,6 +250,20 @@ canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
       <div class="base"><button class="knob" id="knob"></button><div class="chute"></div><div class="drop" id="drop"></div></div>
     </div>
     <button id="go-gacha">扭一下</button>
+  </div>
+
+  <!-- 定时炸弹 -->
+  <div class="view" id="view-bomb">
+    <div class="stage-bomb" id="stage-bomb" aria-live="polite">
+      <div id="chips-bomb"></div>
+      <div class="bheat" id="heat-bomb"></div>
+      <div class="bbomb" id="bomb-el"><span>💣</span></div>
+      <canvas id="fx-bomb"></canvas>
+      <div class="bflash" id="flash-bomb"></div>
+      <div class="breveal" id="reveal-bomb"><div class="brays"></div><div style="position:relative"><div class="brt">💥 炸到了</div><div class="brn" id="rn-bomb"></div><button id="ok-bomb">好的</button></div></div>
+    </div>
+    <button id="go-bomb">点燃引信</button>
+    <div class="bspeed" id="bspeed">引信<button data-h="14">短</button><button data-h="24" class="on">中</button><button data-h="36">长</button></div>
   </div>
 </div>
 
@@ -228,6 +301,8 @@ if (!me) throw new Error('未登录');
 
 let allData = [], myClasses = [], list = [], drawn = []; 
 let busy = false; 
+const picked = new Set(), skipped = new Set();
+const isHidden = n => n === 'test班' || n === '老师团' || String(n).includes('毕业');
 let currentMode = 'wheel'; // 'wheel', 'jar', 'rain', 'gacha'
 let winner = null;
 
@@ -237,6 +312,11 @@ const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const key=s=>s.name+'|'+s.class;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let customItems=[];
+try{$('custom-text').value=localStorage.getItem('wheel-custom')||''}catch(e){}
+function readCustom(){customItems=$('custom-text').value.split(/\n|,|，|、/).map(s=>s.trim()).filter(Boolean);try{localStorage.setItem('wheel-custom',$('custom-text').value)}catch(e){}}
+readCustom();
+$('custom-text').oninput=()=>{readCustom();drawn=drawn.filter(d=>d.class!=='自定义');if(!busy&&rainState==='idle')updateList();};
 
 let audio, rot=0, lastIdx=-1, els=[];
 let items=[], rainState='idle', mult=1, W=0, H=0, lanes=8, laneH=40, lastTime=performance.now();
@@ -245,21 +325,35 @@ let turns=0, gachaCol='#ff5d73';
 for(let i=0;i<24;i++){const a=i*15*Math.PI/180,c=document.createElementNS(NS,'circle');c.setAttribute('cx',200+185*Math.sin(a));c.setAttribute('cy',200-185*Math.cos(a));c.setAttribute('r',5);c.setAttribute('class','bulb');$('bulbs').appendChild(c);}
 
 function updateList() {
-  const cls = $('cls').value;
-  list = allData.filter(s => {
-    if (cls === 'all' && (s.class === 'test班' || s.class === '老师团')) return false;
-    if (cls !== 'all' && s.class !== cls) return false;
-    if (drawn.some(d => key(d) === key(s))) return false;
-    return true;
-  });
+  const cls = $('cls').value, mix = cls === 'mix';
+  const pool = cls === 'custom' ? customItems.map(n => ({name:n, class:'自定义'})) : allData.filter(s => mix ? picked.has(s.class) : cls === 'all' ? !isHidden(s.class) : s.class === cls);
+  list = pool.filter(s => !drawn.some(d => key(d) === key(s)) && !(mix && skipped.has(key(s))));
+  if (mix) renderPicker(pool);
   const n = list.length;
-  $('hint').textContent = n ? `目前池子里有 ${n} 位同学，选择你喜欢的模式开始抽吧！` : '这个范围的同学都抽完了，点「重置名单」重新开始';
+  $('hint').textContent = n ? `目前池子里有 ${n} ${cls==='custom'?'项':'位同学'}，选择你喜欢的模式开始抽吧！` : (pool.length ? '名单空了：点「重置名单」，或取消「今天不抽」' : '还没有可抽的人，请先选班级');
   const empty = (n === 0);
-  $('go-wheel').disabled = $('go-jar').disabled = $('go-rain').disabled = $('go-gacha').disabled = $('knob').disabled = empty;
+  $('go-wheel').disabled = $('go-jar').disabled = $('go-rain').disabled = $('go-gacha').disabled = $('knob').disabled = $('go-bomb').disabled = empty;
   $('go-wheel').textContent = empty ? '抽完了' : '开始'; $('go-jar').textContent = empty ? '抽完了' : '摇签';
-  $('go-rain').textContent = empty ? '抽完了' : '开始'; $('go-gacha').textContent = empty ? '抽完了' : '扭一下';
+  $('go-rain').textContent = empty ? '抽完了' : '开始'; $('go-gacha').textContent = empty ? '抽完了' : '扭一下'; $('go-bomb').textContent = empty ? '抽完了' : '点燃引信';
   $('drawn').innerHTML = drawn.map(d=>`<span>✓ ${d.name}</span>`).join('');
-  drawWheel(); drawJar(); buildRain(); buildGacha();
+  drawWheel(); drawJar(); buildRain(); buildGacha(); buildBomb();
+}
+
+// 选班级
+const canChange = () => !busy && rainState === 'idle';
+function chip(label, on, fn, off){
+  const b=document.createElement('button'); b.type='button'; b.textContent=label; b.setAttribute('aria-pressed',on); if(off)b.className='off';
+  b.onclick=()=>{ if(!canChange())return; fn(); rot=0; $('rot').setAttribute('transform','rotate(0 200 200)'); updateList(); };
+  return b;
+}
+function renderPicker(pool){
+  const count=c=>allData.filter(s=>s.class===c).length;
+  $('pk-main').replaceChildren(...myClasses.map(c=>c.name).map(c=>chip(`${c} ${count(c)}`, picked.has(c), ()=>{picked.has(c)?picked.delete(c):picked.add(c);})));
+  const nSkip=pool.filter(s=>skipped.has(key(s))).length;
+  $('pk-sum').textContent='今天不抽的同学'+(nSkip?`（已排除 ${nSkip} 位）`:'（请假等，点名字排除）');
+  const top=$('pk-names').scrollTop;
+  $('pk-names').replaceChildren(...pool.map(s=>{const off=skipped.has(key(s)); return chip(s.name,false,()=>{off?skipped.delete(key(s)):skipped.add(key(s));},off);}));
+  $('pk-names').scrollTop=top;
 }
 
 // 转盘
@@ -299,7 +393,7 @@ function placeRain(it,first){ it.lane = Math.floor(Math.random()*lanes); it.x = 
 function buildRain(){
   stageRain.querySelectorAll('.dm,.empty-rain').forEach(e=>e.remove());
   items=[]; measureRain(); rainState = 'idle'; stageRain.classList.remove('reveal','shown');
-  if(!list.length){ stageRain.insertAdjacentHTML('beforeend','<div class="empty-rain">这个范围的同学都抽完了<br>点「重置名单」重新开始</div>'); return; }
+  if(!list.length){ stageRain.insertAdjacentHTML('beforeend','<div class="empty-rain">现在没有可抽的人<br>请选班级或重置名单</div>'); return; }
   list.forEach((s,i)=>{ const el=document.createElement('div'); el.className='dm'; el.textContent=s.name; el.style.color=rainColors[i%rainColors.length]; stageRain.appendChild(el); const it={s, el, x:NaN, y:0, w: el.offsetWidth||60, sp: .7+Math.random()*.7}; items.push(it); });
   items.forEach(it=>placeRain(it,true));
 }
@@ -379,6 +473,91 @@ function spinGacha(){
   },reduced?300:1900);
 }
 
+// 定时炸弹
+(function(){
+const NEON=['#ff5c8a','#ffb347','#ffe066','#5ef0c0','#5cc8ff','#a98bff','#ff8ad8'];
+const stageB=$('stage-bomb'),chipsBox=$('chips-bomb'),bombEl=$('bomb-el'),heat=$('heat-bomb'),cv=$('fx-bomb'),cx=cv.getContext('2d'),reveal=$('reveal-bomb');
+let chips=[],HOPS=24,P=[],RG=[],conf=0;const DPR=Math.min(2,window.devicePixelRatio||1);
+function size(){const w=stageB.clientWidth,h=stageB.clientHeight;cv.width=w*DPR;cv.height=h*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',size);
+function boomSound(){
+  if(muted)return; tone(60,.02,'sine',.0001); if(!audio)return; const a=audio,len=a.sampleRate*1.1,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.setValueAtTime(2200,a.currentTime);f.frequency.exponentialRampToValueAtTime(200,a.currentTime+.9);g.gain.value=.6;
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start();tone(90,.7,'sine',.5,0,35);
+}
+function winSound(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.4,'triangle',.11,i*.09))}
+window.buildBomb=function(){
+  chipsBox.innerHTML='';chips=[];bombEl.style.display='none';reveal.classList.remove('show');heat.style.opacity=0;
+  if(!list.length){chipsBox.innerHTML='<div class="bempty">现在没有可抽的人<br>请选班级或重置名单</div>';size();return}
+  stageB.style.setProperty('--fs',Math.max(11,Math.min(20,22-list.length/5))+'px');
+  list.forEach((s,i)=>{const c=document.createElement('span');c.className='bchip';c.style.setProperty('--c',NEON[i%NEON.length]);c.textContent=s.name;chipsBox.appendChild(c);chips.push(c)});
+  size();
+};
+const pos=c=>({x:c.offsetLeft+c.offsetWidth/2,y:c.offsetTop+c.offsetHeight/2});
+function burst(x,y){
+  for(let i=0;i<110;i++){const a=Math.random()*6.28,s=2+Math.random()*9;P.push({t:'f',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:45+Math.random()*35,m:80,z:3+Math.random()*5,c:['#ff3d00','#ff9100','#ffd600','#fff3b0'][i%4]})}
+  for(let j=0;j<36;j++){const b=Math.random()*6.28,q=3+Math.random()*7;P.push({t:'c',x,y,vx:Math.cos(b)*q,vy:Math.sin(b)*q-3,l:80,m:80,w:6,h:3,r:Math.random()*6,vr:Math.random()*.4-.2,c:NEON[j%7]})}
+  const mx=Math.max(stageB.clientWidth,stageB.clientHeight);RG.push({x,y,r:6,mx:mx*.8},{x,y,r:-60,mx:mx*.6});
+}
+function spark(x,y){P.push({t:'s',x,y,vx:(Math.random()-.5)*2.5,vy:-Math.random()*2.5-.5,l:18,m:18,z:2,c:'#ffb000'})}
+function loop(){requestAnimationFrame(loop);
+  const w=stageB.clientWidth,h=stageB.clientHeight;
+  if(conf>0){conf--;for(let k=0;k<4;k++)P.push({t:'c',x:Math.random()*w,y:-10,vx:Math.random()*2-1,vy:Math.random()*2+1.5,l:200,m:200,w:7,h:4,r:Math.random()*6,vr:Math.random()*.3-.15,c:NEON[Math.floor(Math.random()*7)]})}
+  if(!P.length&&!RG.length)return;
+  cx.clearRect(0,0,w,h);
+  RG.forEach(r=>{r.r+=(r.mx-r.r)*.08+3;const a=Math.max(0,1-r.r/r.mx);if(r.r>0){cx.beginPath();cx.arc(r.x,r.y,r.r,0,7);cx.strokeStyle='rgba(255,225,140,'+a+')';cx.lineWidth=2+8*a;cx.stroke()}});
+  RG=RG.filter(r=>r.r<r.mx*.98);
+  P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.l--;
+    if(p.t==='f'){p.vx*=.96;p.vy=p.vy*.96+.04;cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.max(0,p.l/p.m);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.z*(p.l/p.m)+.5,0,7);cx.fill();cx.globalCompositeOperation='source-over'}
+    else if(p.t==='s'){cx.globalCompositeOperation='lighter';cx.globalAlpha=p.l/p.m;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.z,p.z);cx.globalCompositeOperation='source-over'}
+    else{p.vy+=.15;p.vx*=.995;p.r+=p.vr;cx.globalAlpha=Math.min(1,p.l/30);cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}});
+  cx.globalAlpha=1;P=P.filter(p=>p.l>0&&p.y<h+20);
+  if(!P.length&&!RG.length)cx.clearRect(0,0,w,h);
+}
+requestAnimationFrame(loop);
+window.startBomb=function(){
+  if(busy||!list.length)return; busy=true; $('go-bomb').disabled=true; size();
+  const n=chips.length,path=[];let prev=-1;
+  for(let i=0;i<HOPS-1;i++){let k;do{k=Math.floor(Math.random()*n)}while(k===prev&&n>1);path.push(k);prev=k}
+  const winIdx=Math.floor(Math.random()*n);path.push(winIdx);
+  let i2=0,cur=null;bombEl.style.display='block';bombEl.classList.remove('charge');
+  const p0=pos(chips[path[0]]);bombEl.style.transitionDuration='0s';bombEl.style.transform='translate('+(p0.x-17)+'px,'+(p0.y-44)+'px)';
+  function hop(){
+    if(cur)cur.classList.remove('has');
+    cur=chips[path[i2]];cur.classList.add('has');
+    const p=i2/(HOPS-1),ps=pos(cur),delay=reduced?200:Math.max(70,300-210*Math.pow(p,.8));
+    bombEl.style.transitionDuration=Math.min(.24,delay/1000*.85)+'s';
+    bombEl.style.transform='translate('+(ps.x-17)+'px,'+(ps.y-44)+'px)';
+    bombEl.style.setProperty('--pd',(.5-.38*p)+'s');heat.style.opacity=(p*.6).toFixed(2);
+    if(!reduced)for(let s=0;s<5;s++)spark(ps.x+8,ps.y-48);
+    tone(330+p*800,.06,'square',.06);if(i2%2===0)tone(110,.05,'sine',.12);
+    i2++;
+    if(i2<path.length)setTimeout(hop,delay);else setTimeout(charge,reduced?300:250);
+  }
+  function charge(){
+    bombEl.classList.add('charge');if(!reduced)stageB.classList.add('bshake');
+    tone(300,.85,'sawtooth',.05,0,2200);heat.style.opacity=.85;
+    const sp=setInterval(()=>{const ps=pos(cur);for(let s=0;s<4;s++)spark(ps.x+8,ps.y-48)},60);
+    setTimeout(()=>{clearInterval(sp);explode()},reduced?200:850);
+  }
+  function explode(){
+    const ps=pos(cur);winner=list[winIdx];
+    stageB.classList.remove('bshake');if(!reduced){stageB.classList.add('bhard');setTimeout(()=>stageB.classList.remove('bhard'),320)}
+    bombEl.style.display='none';cur.classList.remove('has');cur.classList.add('boom');heat.style.opacity=0;boomSound();
+    const fl=$('flash-bomb');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+    if(!reduced){burst(ps.x,ps.y);
+      chips.forEach(c=>{if(c===cur)return;const q=pos(c),dx=q.x-ps.x,dy=q.y-ps.y,d=Math.max(30,Math.hypot(dx,dy)),f=Math.min(1,160/d)*38;c.style.transform='translate('+(dx/d*f)+'px,'+(dy/d*f)+'px) rotate('+(dx/d*f*.5)+'deg)'});
+      setTimeout(()=>chips.forEach(c=>{if(c!==cur)c.style.transform=''}),700)}
+    setTimeout(()=>{$('rn-bomb').textContent=winner.name;reveal.classList.add('show');winSound();conf=reduced?0:80;$('ok-bomb').focus()},reduced?100:650);
+  }
+  hop();
+};
+$('ok-bomb').onclick=()=>{reveal.classList.remove('show');busy=false;handleWinnerConfirm()};
+$('go-bomb').onclick=()=>window.startBomb();
+document.querySelectorAll('#bspeed button').forEach(b=>b.onclick=()=>{HOPS=parseInt(b.dataset.h,10);document.querySelectorAll('#bspeed button').forEach(x=>x.classList.toggle('on',x===b))});
+})();
+
 // 统一结束处理
 function showWinnerName(name){
   const box=$('winner-modal'), latin=/[A-Za-z]/.test(name);
@@ -429,10 +608,10 @@ $('ok-rain').onclick=()=>{ stageRain.classList.remove('reveal','shown'); const i
 let armT;
 $('reset').onclick=()=>{ if(busy || rainState!=='idle')return; const b=$('reset'); if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='再点一次确认'; armT=setTimeout(()=>{b.classList.remove('armed'); b.textContent='🔄 重置名单'},3000); return; } clearTimeout(armT); b.classList.remove('armed'); b.textContent='🔄 重置名单'; drawn=[]; updateList(); };
 
-$('cls').onchange=()=>{if(!busy && rainState==='idle'){ rot=0; $('rot').setAttribute('transform',`rotate(0 200 200)`); updateList(); }};
+$('cls').onchange=()=>{$('custom-box').style.display=$('cls').value==='custom'?'flex':'none'; $('picker').hidden=$('cls').value!=='mix'; if(!busy && rainState==='idle'){ rot=0; $('rot').setAttribute('transform',`rotate(0 200 200)`); updateList(); }};
 $('go-wheel').onclick=spinWheel; $('go-jar').onclick=shakeJar; $('go-rain').onclick=startRain; $('go-gacha').onclick=spinGacha; $('knob').onclick=spinGacha;
 
-const tabs = ['wheel', 'jar', 'rain', 'gacha'];
+const tabs = ['wheel', 'jar', 'rain', 'gacha', 'bomb'];
 tabs.forEach(t => {
   $('tab-' + t).onclick = () => {
     if(busy || rainState !== 'idle') return;
@@ -441,6 +620,7 @@ tabs.forEach(t => {
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); $('view-' + t).classList.add('active');
     if (t === 'rain') buildRain();
     if (t === 'gacha') buildGacha();
+    if (t === 'bomb') buildBomb();
   };
 });
 
@@ -449,22 +629,21 @@ $('modal-gacha').onclick=e=>{if(e.target===$('modal-gacha')&&$('modal-gacha').cl
 
 addEventListener('keydown',e=>{
   const m=document.querySelector('.modal.show'), open=!!m;
-  if(e.code==='Space'&&!open&&!busy&&document.activeElement.tagName!=='SELECT'){
+  if(e.code==='Space'&&!open&&!busy&&document.activeElement.tagName!=='SELECT'&&!document.activeElement.closest('#picker')){
     e.preventDefault();
-    if(currentMode==='wheel') spinWheel(); else if(currentMode==='jar') shakeJar(); else if(currentMode==='rain') startRain(); else if(currentMode==='gacha') spinGacha();
+    if(currentMode==='wheel') spinWheel(); else if(currentMode==='jar') shakeJar(); else if(currentMode==='rain') startRain(); else if(currentMode==='gacha') spinGacha(); else if(currentMode==='bomb') startBomb();
   }
-  if(e.key==='Enter'){ if(open){ e.preventDefault(); if(m.id==='modal-gacha'&&!m.classList.contains('lit')) return; $({modal:'ok','modal-wheel':'ok-wheel','modal-gacha':'ok-gacha'}[m.id]).click(); } else if(stageRain.classList.contains('shown')){ e.preventDefault(); $('ok-rain').click(); } }
+  if(e.key==='Enter'){ if(open){ e.preventDefault(); if(m.id==='modal-gacha'&&!m.classList.contains('lit')) return; $({modal:'ok','modal-wheel':'ok-wheel','modal-gacha':'ok-gacha'}[m.id]).click(); } else if(stageRain.classList.contains('shown')){ e.preventDefault(); $('ok-rain').click(); } else if($('reveal-bomb').classList.contains('show')){ e.preventDefault(); $('ok-bomb').click(); } }
 });
 addEventListener('resize',()=>{ if(currentMode==='rain' && rainState==='idle') buildRain(); });
 
 Auth.ready.then(() => {
   const users = Auth.users(); const classes = Auth.classes();
-  // 毕业班（代办）的学生不参与抽取
-  const isGrad = n => !!n && String(n).includes('毕业');
-  allData = users.filter(u => u.role === 'student').map(u => ({ name: u.name, class: classes.find(c => c.id === u.classId)?.name || '未分班' })).filter(s => !isGrad(s.class));
+  // 毕业班、test班、老师团默认不抽，可在「选班级」里手动加入
+  allData = users.filter(u => u.role === 'student').map(u => ({ name: u.name, class: classes.find(c => c.id === u.classId)?.name || '未分班' }));
   const myUser = Auth.users().find(u => u.id === me.id) || me;
   myClasses = myUser.admin ? classes : classes.filter(c => (myUser.classIds || []).includes(c.id));
-  const clsSelect = $('cls'); clsSelect.replaceChildren(new Option('🌐 全补习中心', 'all')); myClasses.filter(c => !isGrad(c.name)).forEach(c => clsSelect.append(new Option(c.name, c.name)));
+  const clsSelect = $('cls'); clsSelect.replaceChildren(new Option('🌐 全补习中心', 'all')); myClasses.filter(c => !String(c.name).includes('毕业')).forEach(c => clsSelect.append(new Option(c.name, c.name))); clsSelect.append(new Option('🧩 自选班级', 'mix'), new Option('🎁 自定义（奖品/名单）', 'custom'));
   updateList();
 });
 </script>
